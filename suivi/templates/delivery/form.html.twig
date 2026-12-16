@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block body %}
+    <h1>{{ title }}</h1>
+    <p class="subtitle">Le reste dans le silo avant la livraison permet de calculer la consommation réelle, même estimé à vue.</p>
+    {{ include('security/_admin_required.html.twig') }}
+    {{ form_start(form) }}
+        {{ form_widget(form) }}
+        <button class="button" type="submit">Enregistrer</button>
+    {{ form_end(form) }}
+    {% if delivery %}
+        <p><a href="{{ path('app_delivery_delete', {id: delivery.id}) }}">Supprimer cette livraison</a></p>
+    {% endif %}
+{% endblock %}

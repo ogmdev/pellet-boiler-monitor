@@ -1,0 +1,9 @@
+.castor/
+.phpunit.cache/
+data/
+var/
+vendor/
+public/assets/
+assets/vendor/
+.env.local
+.env.*.local

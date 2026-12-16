@@ -1,0 +1,77 @@
+{
+    "_readme": [
+        "This file locks the dependencies of your project to a known state",
+        "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
+        "This file is @generated automatically"
+    ],
+    "content-hash": "b37a0f3c4df392214ec12a88dc6a05ba",
+    "packages": [
+        {
+            "name": "ogmdev/castor-devtools",
+            "version": "v0.5.3",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/ogmdev/castor-devtools.git",
+                "reference": "ab4fcd4561e17502c4f2ca32d1da877d70d698d0"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/ogmdev/castor-devtools/zipball/ab4fcd4561e17502c4f2ca32d1da877d70d698d0",
+                "reference": "ab4fcd4561e17502c4f2ca32d1da877d70d698d0",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^8.4"
+            },
+            "conflict": {
+                "jolicode/castor": "<1.9"
+            },
+            "require-dev": {
+                "jolicode/castor": "^1.9",
+                "laravel/pint": "^1.25",
+                "pestphp/pest": "^4.1 || ^5.0",
+                "phpstan/phpstan": "^2.1",
+                "symfony/yaml": "^8.1"
+            },
+            "suggest": {
+                "jolicode/castor": "^1.9: the classes run inside Castor task files and call its functions (run, capture, exit_code, context, io, parallel)."
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Ogmdev\\CastorDevtools\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "Apache-2.0"
+            ],
+            "description": "Castor building blocks to drive a Docker Compose web stack: compose commands, git worktrees, quality tools, Vite, an environment doctor, and one local Traefik ingress with mkcert TLS shared by every project.",
+            "keywords": [
+                "castor",
+                "developer-experience",
+                "docker",
+                "docker-compose",
+                "laravel",
+                "mkcert",
+                "symfony",
+                "traefik"
+            ],
+            "support": {
+                "issues": "https://github.com/ogmdev/castor-devtools/issues",
+                "source": "https://github.com/ogmdev/castor-devtools/tree/v0.5.3"
+            },
+            "time": "2026-12-11T22:16:49+00:00",
+            "published-time": "2026-12-11T22:18:35+00:00"
+        }
+    ],
+    "packages-dev": [],
+    "aliases": [],
+    "minimum-stability": "stable",
+    "stability-flags": {},
+    "prefer-stable": false,
+    "prefer-lowest": false,
+    "platform": {},
+    "platform-dev": {},
+    "plugin-api-version": "2.11.0"
+}

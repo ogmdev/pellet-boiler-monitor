@@ -1,0 +1,9 @@
+includes:
+    - vendor/ogmdev/symfony-quality-preset/config/phpstan.neon
+
+parameters:
+    level: 10
+    paths:
+        - src
+    doctrine:
+        objectManagerLoader: tests/object-manager.php

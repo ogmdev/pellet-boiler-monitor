@@ -1,0 +1,160 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ day.date|date('d/m/Y', false) }}{% endblock %}
+
+{% block body %}
+    <div class="pagination">
+        {% if previous %}<a href="{{ path('app_day', {date: previous.date|date('Y-m-d', false)}) }}">← {{ previous.date|date('d/m', false) }}</a>{% else %}<span></span>{% endif %}
+        {% if next %}<a href="{{ path('app_day', {date: next.date|date('Y-m-d', false)}) }}">{{ next.date|date('d/m', false) }} →</a>{% endif %}
+    </div>
+
+    <h1>Journée du {{ day.date|date('d/m/Y', false) }}</h1>
+    <p class="subtitle">
+        {{ day.starts }} démarrages ·
+        {{ (day.combustionMinutes // 60) }} h {{ '%02d'|format(day.combustionMinutes % 60) }} de combustion ·
+        {{ day.ignitionAndBurnoutShare is null ? '—' : (100 * day.ignitionAndBurnoutShare)|number_format(0) ~ ' %' }} du temps de marche en allumage et fin ·
+        {{ day.outdoorTemperatureAverage is null ? '—' : day.outdoorTemperatureAverage|number_format(1, ',', ' ') ~ ' °C' }} dehors en moyenne
+        {{ day.complete ? '' : '· jour incomplet' }}
+    </p>
+    {% if day.gaps is not empty %}
+        <p class="empty signal">Mesures manquantes : {% for gap in day.gaps %}{{ gap.start }}–{{ gap.end }} ({{ gap.minutes >= 60 ? (gap.minutes // 60) ~ ' h ' ~ '%02d'|format(gap.minutes % 60) : gap.minutes ~ ' min' }}){{ loop.last ? '.' : ', ' }}{% endfor %} Chaudière coupée, Touch redémarré ou horloge déplacée : à noter dans le journal des réglages si la cause est connue.</p>
+    {% endif %}
+    {% if settingChanges is not empty %}
+        <p class="note">Réglages ce jour-là : {% for settingChange in settingChanges %}<a href="{{ path('app_setting_change', {id: settingChange.id}) }}">{{ settingChange.effectiveAt|date('H:i') }} {{ settingChange.label }}</a>{% if settingChange.oldValue or settingChange.newValue %} ({{ settingChange.oldValue ?? '—' }} → {{ settingChange.newValue ?? '—' }}){% endif %}{{ loop.last ? '.' : ' · ' }}{% endfor %}</p>
+    {% endif %}
+
+    <div class="tiles">
+        <div class="tile">
+            <div class="value">{{ day.totalAuger|number_format(0, ',', ' ') }} s</div>
+            <div class="label">Vis sur la journée</div>
+        </div>
+        <div class="tile">
+            <div class="value">{{ day.ignitionAuger|number_format(0, ',', ' ') }} s{{ day.ignitionAugerShare is null ? '' : ' · ' ~ (100 * day.ignitionAugerShare)|number_format(0) ~ ' %' }}</div>
+            <div class="label">Vis à l'allumage</div>
+        </div>
+        <div class="tile">
+            <div class="value">{{ day.ignitionAugerPerStart is null ? '—' : day.ignitionAugerPerStart|number_format(0, ',', ' ') ~ ' / ' ~ day.combustionAugerPerStart|number_format(0, ',', ' ') ~ ' s' }}</div>
+            <div class="label">Vis par démarrage, allumage / combustion</div>
+        </div>
+        <div class="tile">
+            <div class="value">{{ day.degreeDays is null ? '—' : day.degreeDays|number_format(1, ',', ' ') }}</div>
+            <div class="label">Degrés-jours (base {{ constant('App\\Analysis\\Recalculation::DEGREE_HOURS_BASE') }} °C)</div>
+        </div>
+        <div class="tile">
+            <div class="value">{{ day.augerPerDegreeDay is null ? '—' : day.augerPerDegreeDay|number_format(0, ',', ' ') ~ ' s' }}</div>
+            <div class="label">Vis par degré-jour</div>
+        </div>
+        <div class="tile">
+            <div class="value">{{ day.combustionDraught is null ? '—' : day.combustionDraught|number_format(0, ',', ' ') ~ ' / ' ~ day.combustionDraughtSetpoint|number_format(0, ',', ' ') ~ ' Pa' }}</div>
+            <div class="label">Dépression en combustion, mesurée / consigne</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="chart tall">{{ render_chart(temperatures) }}</div>
+        <div class="legend">
+            {% for phase in phases %}<span style="--swatch: var({{ phase.color }})">{{ phase.label }}</span>{% endfor %}
+        </div>
+        <svg class="timeline" viewBox="0 0 {{ dayMinutes }} 10" preserveAspectRatio="none" role="img" aria-label="État du brûleur au fil de la journée">
+            <rect x="0" y="0" width="{{ dayMinutes }}" height="10" style="fill: var(--phase-off)"/>
+            {% for segment in timeline %}
+                <rect x="{{ segment.start }}" y="0" width="{{ segment.end - segment.start }}" height="10" style="fill: var({{ segment.phase.color }})"><title>{{ segment.phase.label }}</title></rect>
+            {% endfor %}
+        </svg>
+        <p class="note">État du brûleur au fil de la journée, de 0 h à 24 h ; gris : arrêt.</p>
+    </div>
+
+    <h2>Température extérieure</h2>
+    <div class="card">
+        <div class="chart short">{{ render_chart(outdoor) }}</div>
+        <p class="note">
+            {{ day.outdoorTemperatureMin is null ? '—' : day.outdoorTemperatureMin|number_format(1, ',', ' ') ~ ' °C' }} au plus bas,
+            {{ day.outdoorTemperatureMax is null ? '—' : day.outdoorTemperatureMax|number_format(1, ',', ' ') ~ ' °C' }} au plus haut.
+        </p>
+    </div>
+
+    <h2>Cycles</h2>
+    {% if cycles is empty %}
+        <p class="note">Aucun démarrage ce jour-là.</p>
+    {% else %}
+        <div class="scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Départ</th>
+                        <th class="number">Durée</th>
+                        <th class="number">Démarrages</th>
+                        <th class="number">Allumage</th>
+                        <th class="number">Combustion</th>
+                        <th class="number">Fin</th>
+                        <th class="number">Chaudière</th>
+                        <th class="number">Flamme max</th>
+                        <th class="number">Dépression</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cycle in cycles %}
+                        <tr>
+                            <td>{{ cycle.startedAt|date('H:i') }}</td>
+                            <td class="number">{{ cycle.duration }} min</td>
+                            <td class="number{{ cycle.starts > 1 ? ' alert' }}">{{ cycle.starts ?? '—' }}</td>
+                            <td class="number">{{ cycle.ignitionMinutes }} min</td>
+                            <td class="number">{{ cycle.combustionMinutes }} min</td>
+                            <td class="number">{{ cycle.burnoutMinutes }} min</td>
+                            <td class="number">{{ cycle.boilerTemperatureStart is null ? '—' : cycle.boilerTemperatureStart|number_format(1, ',', ' ') }} → {{ cycle.boilerTemperatureEnd is null ? '—' : cycle.boilerTemperatureEnd|number_format(1, ',', ' ') }} °C</td>
+                            <td class="number">{{ cycle.flameTemperatureMax is null ? '—' : cycle.flameTemperatureMax|number_format(0) ~ ' °C' }}</td>
+                            <td class="number">{{ cycle.combustionDraught is null ? '—' : cycle.combustionDraught|number_format(0) ~ ' / ' ~ cycle.combustionDraughtSetpoint|number_format(0) ~ ' Pa' }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <p class="note">Démarrages : allumages lancés pendant le cycle ; plus d'un, c'est un allumage raté puis relancé, ou une relance sans arrêt complet. 0 : redémarrage à chaud, sans allumage ; — : cycle pas encore recalculé. Dépression : moyenne des minutes de combustion, mesurée / consigne.</p>
+    {% endif %}
+
+    <h2 id="dhw">Eau chaude</h2>
+    <p class="subtitle">
+        {{ day.dhwCharges ?? '—' }} charge{{ day.dhwCharges > 1 ? 's' }} ·
+        {{ day.dhwPumpMinutes }} min de pompe ·
+        ballon de {{ day.dhwTemperatureMin is null ? '—' : day.dhwTemperatureMin|number_format(1, ',', ' ') }} à {{ day.dhwTemperatureMax is null ? '—' : day.dhwTemperatureMax|number_format(1, ',', ' ') }} °C ·
+        {{ day.dhwStarts ?? '—' }} démarrage{{ day.dhwStarts > 1 ? 's' }} dû{{ day.dhwStarts > 1 ? 's' }} à l'eau chaude
+        {% if day.legionellaReached %}· {{ constant('App\\Entity\\Day::LEGIONELLA_TEMPERATURE')|number_format(0) }} °C atteints pour les légionelles{% endif %}
+    </p>
+    <div class="card">
+        <div class="chart">{{ render_chart(dhw) }}</div>
+        <p class="note">Température du ballon au tiers bas, où se trouve sa sonde, sa consigne en pointillés et la température de chaudière. Hors des plages du programme horaire, la consigne tombe au minimum du ballon.</p>
+    </div>
+    {% if charges is empty %}
+        <p class="note">Aucune charge du ballon ce jour-là.</p>
+    {% else %}
+        <div class="scroll">
+            <table class="charges">
+                <thead>
+                    <tr>
+                        <th>Demande</th>
+                        <th>Charge</th>
+                        <th class="number">Pompe</th>
+                        <th class="number">Ballon</th>
+                        <th class="number">Chaudière, début → min</th>
+                        <th>Brûleur au début</th>
+                        <th>Lien avec les cycles</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for charge in charges %}
+                        <tr>
+                            <td>{{ charge.demandedAt|date('H:i') }}</td>
+                            <td>{{ charge.startedAt|date('H:i') }} → {{ charge.endedAt|date('H:i') }}</td>
+                            <td class="number">{{ charge.minutes }} min</td>
+                            <td class="number">{{ charge.dhwTemperatureStart is null ? '—' : charge.dhwTemperatureStart|number_format(1, ',', ' ') }} → {{ charge.dhwTemperatureEnd is null ? '—' : charge.dhwTemperatureEnd|number_format(1, ',', ' ') }} °C</td>
+                            <td class="number">{{ charge.boilerTemperatureStart is null ? '—' : charge.boilerTemperatureStart|number_format(1, ',', ' ') }} → {{ charge.boilerTemperatureMin is null ? '—' : charge.boilerTemperatureMin|number_format(1, ',', ' ') }} °C</td>
+                            <td>{{ charge.startPhase.label }}</td>
+                            <td>{{ charge.relation }}{{ charge.starts > 1 ? ' (' ~ charge.starts ~ ' démarrages)' }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <p class="note">Demande : le ballon passe sous sa consigne, au plus {{ constant('App\\Analysis\\DhwChargeDetector::MAX_DEMAND_MINUTES') }} min avant la pompe. Une pause de la pompe, ballon sous sa consigne, ne coupe pas la charge ; la colonne Pompe en exclut les pauses. Une charge provoque un démarrage si le brûleur démarre entre la demande et la fin de la charge ; le brûleur au début est son état au moment de la demande.</p>
+    {% endif %}
+{% endblock %}

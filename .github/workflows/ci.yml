@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: suivi
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: intl, zip, pdo_sqlite
+          coverage: none
+      - run: composer validate --strict --no-check-publish
+      - id: install
+        if: ${{ !cancelled() }}
+        run: composer install --no-interaction --no-progress
+      - if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: composer audit
+      - id: warmup
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: bin/console cache:warmup --env=dev
+      - if: ${{ !cancelled() && steps.warmup.outcome == 'success' }}
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+      - if: ${{ !cancelled() && steps.warmup.outcome == 'success' }}
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G --configuration=phpstan.tests.dist.neon
+      - if: ${{ !cancelled() && steps.warmup.outcome == 'success' }}
+        run: vendor/bin/rector process --dry-run --no-progress-bar
+      - if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: vendor/bin/php-cs-fixer fix --dry-run --diff --show-progress=none
+      - if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: vendor/bin/sync-agent-rules --check
+      - if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: bin/phpunit

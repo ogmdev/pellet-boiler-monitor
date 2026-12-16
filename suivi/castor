@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+PROJECT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+CASTOR_VERSION="v1.9.1"
+CASTOR_BIN_DIR="${PROJECT_DIR}/.castor/bin"
+CASTOR_BIN="${CASTOR_BIN_DIR}/castor"
+CASTOR_VERSION_STAMP="${CASTOR_BIN_DIR}/castor.version"
+CASTOR_INSTALL_URL="https://castor.jolicode.com/install"
+
+export CASTOR_DISABLE_VERSION_CHECK=1
+
+castor_matches_pinned_version() {
+    [ -x "$CASTOR_BIN" ] || return 1
+
+    if [ -f "$CASTOR_VERSION_STAMP" ] && [ ! "$CASTOR_BIN" -nt "$CASTOR_VERSION_STAMP" ]; then
+        [ "$(cat "$CASTOR_VERSION_STAMP")" = "$CASTOR_VERSION" ]
+        return
+    fi
+
+    [ "$(installed_castor_version)" = "$CASTOR_VERSION" ] || return 1
+    printf '%s\n' "$CASTOR_VERSION" > "$CASTOR_VERSION_STAMP" 2>/dev/null || true
+}
+
+installed_castor_version() {
+    "$CASTOR_BIN" --version 2>/dev/null | sed -n 's/^castor \(v[^[:space:]]*\).*/\1/p'
+}
+
+install_pinned_castor() {
+    mkdir -p "$CASTOR_BIN_DIR"
+
+    if command -v curl >/dev/null 2>&1; then
+        curl -fsSL "$CASTOR_INSTALL_URL" | bash -s -- --static --version "$CASTOR_VERSION" --install-dir "$CASTOR_BIN_DIR"
+    elif command -v wget >/dev/null 2>&1; then
+        wget -qO- "$CASTOR_INSTALL_URL" | bash -s -- --static --version "$CASTOR_VERSION" --install-dir "$CASTOR_BIN_DIR"
+    elif command -v docker >/dev/null 2>&1 && [ "$(uname -s)" = "Linux" ]; then
+        docker run --rm \
+            -v "${CASTOR_BIN_DIR}:/castor-bin" \
+            alpine:3.20 \
+            sh -c "apk add --no-cache bash wget >/dev/null && wget -qO- '${CASTOR_INSTALL_URL}' | bash -s -- --static --version '${CASTOR_VERSION}' --install-dir /castor-bin"
+    else
+        printf '%s\n' 'Unable to install Castor: curl or wget is required on non-Linux hosts.' >&2
+        printf '%s\n' 'Linux hosts may also bootstrap Castor through Docker.' >&2
+        exit 1
+    fi
+
+    rm -f "$CASTOR_VERSION_STAMP"
+
+    if ! castor_matches_pinned_version; then
+        printf 'Unable to install Castor %s: %s reports "%s".\n' "$CASTOR_VERSION" "$CASTOR_BIN" "$(installed_castor_version)" >&2
+        exit 1
+    fi
+}
+
+if ! castor_matches_pinned_version; then
+    install_pinned_castor
+fi
+
+exec "$CASTOR_BIN" "$@"

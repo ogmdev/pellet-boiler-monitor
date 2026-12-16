@@ -1,0 +1,39 @@
+{% extends 'base.html.twig' %}
+{% block title %}Programmes horaires{% endblock %}
+{% block body %}
+    <h1>Programmes horaires</h1>
+    <p class="subtitle">Plages de confort des deux circuits et plages de charge du ballon, reconstituées chaque jour à partir des consignes du journal.</p>
+    {% if rows is empty %}
+        <p class="empty">Aucun journal importé pour l'instant.</p>
+    {% else %}
+        <div class="scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Jour</th>
+                        <th>Chauffage 1 (ambiance)</th>
+                        <th>Chauffage 2 (ambiance)</th>
+                        <th>Eau chaude (ballon)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                        {% set day = row.day %}
+                        <tr class="{{ day.complete ? '' : 'incomplete' }}">
+                            <td><a href="{{ path('app_day', {date: day.date|date('Y-m-d', false)}) }}">{{ day.date|format_date(pattern: 'EEE dd/MM', locale: 'fr', timezone: false) }}</a>{{ day.complete ? '' : ' *' }}</td>
+                            {% for key, schedule in row.series %}
+                                <td class="{{ schedule.changed ? 'alert' }}">{{ schedule.text ?? '—' }}{{ schedule.changed ? ' · changé' }}</td>
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <p class="note">
+            Une plage est un moment où la consigne dépasse d'au moins un demi-degré la plus basse du jour. Pour les circuits, chaque palier compte à part (confort, réduit) ; pour le ballon, la plage reste entière, la consigne affichée baissant de l'hystérésis une fois le ballon chargé.
+            Le programme lui-même ne se lit pas par l'interface du Touch ; ces heures sont celles où la régulation l'a appliqué, à la minute du journal près, avec l'horloge de la chaudière.
+            « Changé » : les plages de confort des circuits, ou les plages du ballon, commencent ou finissent à plus de {{ constant('App\\Controller\\SchedulesController::TOLERANCE_MINUTES') }} minutes de celles du même jour de la semaine précédente, les deux jours complets ; la bascule varie d'un jour à l'autre de quelques minutes. Le réduit et le hors gel ne comptent pas : l'un ou l'autre s'applique selon la température dehors, pas selon le programme. Le début d'une plage de circuit pendant une plage du ballon, les deux semaines, ne compte pas non plus : la charge du ballon passe en priorité et retarde la mise en confort d'une durée qui varie d'un jour à l'autre. Un changement de consigne se lit dans le journal des réglages, pas ici. Une plage modifiée sur la chaudière apparaît ainsi sans saisie ; un mode forcé ou une coupure le signale aussi, et c'est au journal des réglages de dire lequel.
+            * Jour incomplet : moins de 23 h de mesures. — : jour pas encore recalculé.
+        </p>
+    {% endif %}
+{% endblock %}

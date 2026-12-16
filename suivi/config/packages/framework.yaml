@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=../schema.json
+framework:
+    secret: '%env(APP_SECRET)%'
+    default_locale: fr
+
+    trusted_proxies: '%env(TRUSTED_PROXIES)%'
+    trusted_headers: ['x-forwarded-for', 'x-forwarded-host', 'x-forwarded-proto', 'x-forwarded-port']
+
+    session:
+        isolate_attributes: true
+        handler_id: session.handler.native_file
+        save_path: '%kernel.project_dir%/data/sessions'
+        cookie_path: /suivi/
+        gc_maxlifetime: 604800
+
+when@test:
+    framework:
+        test: true

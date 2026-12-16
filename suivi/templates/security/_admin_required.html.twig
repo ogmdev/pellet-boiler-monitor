@@ -1,0 +1,3 @@
+{% if not is_granted('ROLE_ADMIN') %}
+    <p class="empty">Vous êtes connecté en lecture seule : modifier les données demande un compte administrateur.</p>
+{% endif %}

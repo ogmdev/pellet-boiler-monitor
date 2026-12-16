@@ -1,0 +1,34 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Maintenant{% endblock %}
+
+{% block body %}
+    <h1>Maintenant</h1>
+    <div data-controller="live" data-live-interval-value="{{ interval }}">
+        <p class="stale" data-live-target="failure" hidden>Rafraîchissement impossible : les valeurs ci-dessous ne sont plus à jour.</p>
+        <div data-live-target="content">
+            {% if reading is null %}
+                <p class="empty">Lecture directe indisponible et aucun relevé n'a encore été enregistré.</p>
+            {% else %}
+                <p class="subtitle">
+                    {% if live %}Lu sur la chaudière à {{ reading.recordedAt|date('H:i:s') }}{% else %}Lecture directe indisponible : dernier relevé enregistré, du {{ reading.recordedAt|date('d/m/Y H:i') }}{% endif %}
+                    {% if controllerTime %} · heure de la régulation : {{ controllerTime|date('H:i:s', 'UTC') }}{% endif %}
+                </p>
+
+                {% if clockDrift %}
+                    <p class="empty clock">L'horloge de la chaudière est en {{ clockDrift }}.</p>
+                {% endif %}
+
+                <div class="tiles">
+                    {% for name, variable in reading.variables|filter((variable, name) => name in counters) %}
+                        <div class="tile{{ name == faults and variable.value and variable.value > 0 ? ' alert' }}">
+                            <div class="value">{{ variable.display|default('—') }}</div>
+                            <div class="label">{{ variable.label }}</div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    <p class="note">Lecture directe sur la chaudière, sans rien y écrire, rafraîchie toutes les {{ interval }} s ; une lecture de moins de {{ cacheSeconds }} s est réutilisée.</p>
+{% endblock %}

@@ -1,0 +1,4 @@
+when@test:
+    framework:
+        http_client:
+            mock_response_factory: App\Tests\Touch\SimulatedBoiler

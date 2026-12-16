@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../schema.json
+validation:
+
+when@test:
+    validation:
+        not_compromised_password: false

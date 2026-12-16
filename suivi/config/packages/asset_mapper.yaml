@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=../schema.json
+asset_mapper:
+    paths:
+        - assets/
+    public_prefix: /suivi/assets/
+    metadata_dir: '%kernel.project_dir%/var/assets'
+    minimum_release_age: 604800

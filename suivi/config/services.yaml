@@ -1,0 +1,16 @@
+parameters:
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\:
+        resource: '../src/'
+
+when@test:
+    services:
+        App\Tests\Touch\SimulatedBoiler:
+            public: true
+        App\Tests\HomeAutomation\InMemoryPublisher:
+            public: true
+        App\HomeAutomation\Publisher: '@App\Tests\HomeAutomation\InMemoryPublisher'

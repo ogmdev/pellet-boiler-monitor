@@ -1,0 +1,15 @@
+services:
+  php:
+    ports: !reset []
+    networks:
+      - default
+      - local-ingress
+    labels:
+      local-ingress.enable: "true"
+      traefik.http.routers.chauffage-app.rule: Host(`app.chauffage.localhost`)
+      traefik.http.routers.chauffage-app.entrypoints: web,websecure
+      traefik.http.services.chauffage-app.loadbalancer.server.port: "80"
+
+networks:
+  local-ingress:
+    external: true

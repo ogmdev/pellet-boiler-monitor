@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Connexion{% endblock %}
+
+{% block body %}
+    <h1>Connexion</h1>
+    {% if error %}
+        <p class="empty">{{ error }}</p>
+    {% endif %}
+    <form method="post" action="{{ path('app_login') }}">
+        <div>
+            <label for="username">Identifiant</label>
+            <input type="text" id="username" name="_username" value="{{ lastUsername }}" autocomplete="username" required autofocus>
+        </div>
+        <div>
+            <label for="password">Mot de passe</label>
+            <input type="password" id="password" name="_password" autocomplete="current-password" required>
+        </div>
+        <div>
+            <label><input type="checkbox" name="_remember_me"> Rester connecté sur cet appareil</label>
+        </div>
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+        <button class="button" type="submit">Se connecter</button>
+    </form>
+{% endblock %}

@@ -1,0 +1,8 @@
+includes:
+    - phpstan.dist.neon
+    - vendor/ogmdev/symfony-quality-preset/config/phpstan-tests.neon
+
+parameters:
+    level: 10
+    paths!:
+        - tests

@@ -1,0 +1,6 @@
+{% if app.user %}
+    <form class="logout" method="post" action="{{ path('app_logout') }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+        <button class="link" type="submit">Se déconnecter</button>
+    </form>
+{% endif %}

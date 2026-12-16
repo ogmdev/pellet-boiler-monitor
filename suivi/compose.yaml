@@ -1,0 +1,20 @@
+name: chauffage
+
+services:
+  php:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: dev
+    environment:
+      TRUSTED_PROXIES: private_ranges
+    volumes:
+      - ./:/app
+    ports:
+      - "127.0.0.1:${SUIVI_PORT:-8000}:80"
+
+  mqtt:
+    image: eclipse-mosquitto:2.0
+    command: ["mosquitto", "-c", "/mosquitto-no-auth.conf"]
+    profiles:
+      - mqtt
