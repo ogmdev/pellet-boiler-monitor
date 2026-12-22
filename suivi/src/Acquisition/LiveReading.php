@@ -7,10 +7,11 @@ namespace App\Acquisition;
 use App\Entity\Reading;
 use App\Touch\TouchClient;
 use App\Touch\TouchConnectionException;
+use App\Touch\TouchLock;
 use App\Touch\TouchVariables;
 use Psr\Cache\CacheItemInterface;
 use Psr\Cache\CacheItemPoolInterface;
-use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Clock\ClockInterface;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface as HttpClientException;
 
 final readonly class LiveReading
@@ -23,8 +24,9 @@ final readonly class LiveReading
 
     public function __construct(
         private TouchClient $client,
-        private LockFactory $locks,
+        private TouchLock $touchLock,
         private CacheItemPoolInterface $cache,
+        private ClockInterface $clock,
     ) {
     }
 
@@ -35,12 +37,7 @@ final readonly class LiveReading
             return $this->cached($item);
         }
 
-        $lock = $this->locks->createLock('touch');
-        if (!$lock->acquire(false)) {
-            return null;
-        }
-
-        try {
+        return $this->touchLock->runUnlessBusy(function (): ?Reading {
             $item = $this->cache->getItem(self::CACHE_KEY);
             if ($item->isHit()) {
                 return $this->cached($item);
@@ -51,21 +48,12 @@ final readonly class LiveReading
             $this->cache->save($item->set($reading));
 
             return $reading;
-        } finally {
-            $lock->release();
-        }
+        });
     }
 
     public function readWaitingForTheLock(): ?Reading
     {
-        $lock = $this->locks->createLock('touch');
-        $lock->acquire(true);
-
-        try {
-            return $this->readOrNull();
-        } finally {
-            $lock->release();
-        }
+        return $this->touchLock->waitThenRun($this->readOrNull(...));
     }
 
     private function cached(CacheItemInterface $item): ?Reading
@@ -83,6 +71,6 @@ final readonly class LiveReading
             return null;
         }
 
-        return Reading::fromVariables(new \DateTimeImmutable('now', new \DateTimeZone('UTC')), $variables);
+        return Reading::fromVariables($this->clock->withTimeZone('UTC')->now(), $variables);
     }
 }

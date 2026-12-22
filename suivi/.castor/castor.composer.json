@@ -1,5 +1,5 @@
 {
     "require": {
-        "ogmdev/castor-devtools": "^0.5"
+        "ogmdev/castor-devtools": "^0.5.5"
     }
 }

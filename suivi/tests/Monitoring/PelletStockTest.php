@@ -15,10 +15,11 @@ final class PelletStockTest extends TestCase
     use TestFixtures;
 
     private const float GRAMS_PER_AUGER_SECOND = 2.0;
+    private const int DELIVERY_LEAD_DAYS = 30;
 
     public function testWithoutKnownRemainderTheStockStaysUnknown(): void
     {
-        self::assertNull(PelletStock::from([$this->delivery('2025-06-01', 5000, null)], [], [], new \DateTimeImmutable('2026-11-15'), 8.2, self::GRAMS_PER_AUGER_SECOND));
+        self::assertNull(PelletStock::from([$this->delivery('2025-06-01', 5000, null)], [], [], new \DateTimeImmutable('2026-11-15'), 8.2, self::GRAMS_PER_AUGER_SECOND, self::DELIVERY_LEAD_DAYS));
     }
 
     public function testTheStockStartsFromTheLastCheckAndSubtractsTheBurnedAuger(): void
@@ -35,6 +36,7 @@ final class PelletStockTest extends TestCase
             new \DateTimeImmutable('2026-11-20'),
             8.2,
             self::GRAMS_PER_AUGER_SECOND,
+            self::DELIVERY_LEAD_DAYS,
         );
 
         self::assertNotNull($stock);
@@ -46,7 +48,7 @@ final class PelletStockTest extends TestCase
         self::assertEqualsWithDelta(2952.0, $stock->stockKg(), 0.01);
         self::assertEqualsWithDelta(2937.6, $stock->stockMinKg(), 0.1);
         self::assertSame('2027-07-22', $stock->emptyAround?->format('Y-m-d'));
-        self::assertSame('2027-07-01', $stock->orderBefore?->format('Y-m-d'));
+        self::assertSame('2027-06-22', $stock->orderBefore?->format('Y-m-d'));
     }
 
     public function testTwoDeliveriesOnTheSameDayCountTogether(): void
@@ -58,6 +60,7 @@ final class PelletStockTest extends TestCase
             new \DateTimeImmutable('2026-11-10'),
             null,
             self::GRAMS_PER_AUGER_SECOND,
+            self::DELIVERY_LEAD_DAYS,
         );
 
         self::assertNotNull($stock);
@@ -69,12 +72,12 @@ final class PelletStockTest extends TestCase
     {
         $days = array_map(static fn (int $day): mixed => self::completeDay(\sprintf('2026-11-%02d', $day), 12, 1000.0, 5000.0, 200.0), [10, 11, 12, 14]);
 
-        $stock = PelletStock::from([], [$this->siloCheck('2026-11-11', 1000)], $days, new \DateTimeImmutable('2026-11-15'), null, self::GRAMS_PER_AUGER_SECOND);
+        $stock = PelletStock::from([], [$this->siloCheck('2026-11-11', 1000)], $days, new \DateTimeImmutable('2026-11-15'), null, self::GRAMS_PER_AUGER_SECOND, self::DELIVERY_LEAD_DAYS);
         self::assertNotNull($stock);
         self::assertSame(1, $stock->daysWithoutMeasurement);
         self::assertSame(36.0, $stock->burnedKg);
 
-        self::assertNull(PelletStock::from([], [$this->siloCheck('2026-10-01', 1000)], $days, new \DateTimeImmutable('2026-11-15'), null, self::GRAMS_PER_AUGER_SECOND));
+        self::assertNull(PelletStock::from([], [$this->siloCheck('2026-10-01', 1000)], $days, new \DateTimeImmutable('2026-11-15'), null, self::GRAMS_PER_AUGER_SECOND, self::DELIVERY_LEAD_DAYS));
     }
 
     public function testANonPositiveAugerRateIsRefusedRatherThanFreezingTheStock(): void
@@ -82,7 +85,7 @@ final class PelletStockTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessageIsOrContains('PELLET_GRAMS_PER_AUGER_SECOND');
 
-        PelletStock::from([], [$this->siloCheck('2026-11-11', 1000)], [], new \DateTimeImmutable('2026-11-15'), null, 0.0);
+        PelletStock::from([], [$this->siloCheck('2026-11-11', 1000)], [], new \DateTimeImmutable('2026-11-15'), null, 0.0, self::DELIVERY_LEAD_DAYS);
     }
 
     private function delivery(string $date, int $mass, ?int $remaining): Delivery

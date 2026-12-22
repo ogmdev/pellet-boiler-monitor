@@ -17,8 +17,6 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class MeasurementRepository extends ServiceEntityRepository
 {
-    private const array BOOLEAN_COLUMNS = ['burner_demand', 'pump1', 'pump2', 'dhw_pump', 'charge_pump', 'suction', 'igniter'];
-
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Measurement::class);
@@ -30,9 +28,9 @@ class MeasurementRepository extends ServiceEntityRepository
     public function replace(array $rows, \DateTimeImmutable $start, \DateTimeImmutable $end): void
     {
         $connection = $this->getEntityManager()->getConnection();
-        $types = ['recorded_at' => Types::DATETIME_IMMUTABLE];
-        foreach (self::BOOLEAN_COLUMNS as $column) {
-            $types[$column] = Types::BOOLEAN;
+        $types = [];
+        foreach ($this->getClassMetadata()->fieldMappings as $mapping) {
+            $types[$mapping->columnName] = $mapping->type;
         }
 
         $connection->transactional(static function () use ($connection, $rows, $types, $start, $end): void {

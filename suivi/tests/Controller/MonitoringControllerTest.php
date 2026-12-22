@@ -12,6 +12,7 @@ use App\Repository\SettingChangeRepository;
 use App\Tests\ServiceAccess;
 use App\Tests\SignedIn;
 use App\Tests\TestFixtures;
+use App\Touch\ReadValue;
 use App\Touch\TouchVariables;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -35,21 +36,29 @@ final class MonitoringControllerTest extends WebTestCase
 
     public function testTheDashboardWithoutDataExplainsWhatToDo(): void
     {
-        $this->client->request('GET', '/suivi/');
+        $this->client->request('GET', '/');
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('.empty', 'Aucun journal importé');
+    }
+
+    public function testAQuoteInTheProxyPrefixStaysInsideTheLinkOfTheEmptySettingsNote(): void
+    {
+        $crawler = $this->client->request('GET', '/', server: ['HTTP_X_FORWARDED_PREFIX' => '/x"y']);
+
+        self::assertResponseIsSuccessful();
+        self::assertSame('/x"y/settings/new', $crawler->selectLink('ajoutez-en un')->attr('href'));
     }
 
     public function testACounterAtZeroShowsZeroOnTheDashboard(): void
     {
         $entityManager = self::service(EntityManagerInterface::class);
         $entityManager->persist(new Reading(new \DateTimeImmutable('2026-10-31 08:00', new \DateTimeZone('UTC')), [
-            TouchVariables::FAULTS => ['label' => 'Défauts en mémoire', 'value' => 0.0, 'display' => '0'],
+            TouchVariables::FAULTS => new ReadValue(0.0),
         ]));
         $entityManager->flush();
 
-        $crawler = $this->client->request('GET', '/suivi/');
+        $crawler = $this->client->request('GET', '/');
 
         self::assertSame(['—', '—', '—', '—', '—', '0'], $crawler->filter('.tile .value')->each(static fn ($value): string => $value->text()));
     }
@@ -59,7 +68,7 @@ final class MonitoringControllerTest extends WebTestCase
         $importer = self::service(LogfileImporter::class);
         $importer->import('touch_20261020.csv', self::logfile(self::dayWithCycles('2026-10-20', 4)));
 
-        $crawler = $this->client->request('GET', '/suivi/');
+        $crawler = $this->client->request('GET', '/');
         self::assertResponseIsSuccessful();
         self::assertCount(7, $crawler->filter('canvas[data-controller="symfony--ux-chartjs--chart"]'));
         self::assertSelectorTextContains('table tbody tr td a', '20/10');
@@ -83,11 +92,11 @@ final class MonitoringControllerTest extends WebTestCase
         $importer->import('touch_20261101.csv', self::logfile(self::sundayWithLegionellaRise()));
         $importer->import('touch_20261103.csv', self::logfile(self::tuesdayWithDhwStart()));
 
-        $crawler = $this->client->request('GET', '/suivi/');
+        $crawler = $this->client->request('GET', '/');
         $crawler = $this->client->clickLink('Eau chaude');
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('.subtitle + .note', 'Dernière montée à 65 °C le dimanche 01/11.');
-        self::assertSelectorTextContains('.subtitle + .note + .note', '65 °C atteints à 04:14, 65,2 °C au plus haut ; la plage finissant à 06:30, il restait 136 min de marge.');
+        self::assertSelectorTextContains('.subtitle + .note', 'Dernière montée à 65,1 °C le dimanche 01/11.');
+        self::assertSelectorTextContains('.subtitle + .note + .note', '65,1 °C atteints à 04:14, 65,2 °C au plus haut ; la plage finissant à 06:30, il restait 136 min de marge.');
         self::assertSelectorTextContains('.subtitle + .note + .note', 'Ballon à 60 °C ou plus pendant 525 min.');
         $days = $crawler->filter('table tbody tr')->each(static fn ($row): array => $row->filter('td')->each(static fn ($cell): string => $cell->text()));
         self::assertSame([
@@ -103,15 +112,15 @@ final class MonitoringControllerTest extends WebTestCase
             $crawler->filter('table.charges tbody tr td')->each(static fn ($cell): string => $cell->text()),
         );
 
-        $crawler = $this->client->request('GET', '/suivi/day/2026-11-01');
-        self::assertSelectorTextContains('#dhw + .subtitle', '65 °C atteints pour les légionelles');
+        $crawler = $this->client->request('GET', '/day/2026-11-01');
+        self::assertSelectorTextContains('#dhw + .subtitle', '65,1 °C atteints pour les légionelles');
         self::assertSame('Pendant un cycle', $crawler->filter('table.charges tbody tr td')->last()->text());
 
         $entityManager = self::service(EntityManagerInterface::class);
         $settingChange = SettingChange::fromTouch(new \DateTimeImmutable('2026-11-02 10:00', new \DateTimeZone('UTC')), 'CAPPL:LOCAL.ww[0].temp_heizen', 'ECS · Température confort', '50 °C', '55 °C');
         $entityManager->persist($settingChange);
         $entityManager->flush();
-        $crawler = $this->client->request('GET', '/suivi/settings/'.$settingChange->getId().'/3');
+        $crawler = $this->client->request('GET', '/settings/'.$settingChange->getId().'/3');
         $rows = [];
         foreach ($crawler->filter('table tbody tr') as $row) {
             $cells = array_values(array_map(static fn (\DOMNode $cell): string => trim($cell->textContent), iterator_to_array($row->childNodes)));
@@ -123,23 +132,23 @@ final class MonitoringControllerTest extends WebTestCase
         self::assertSame(['0,0', '1,0', '+1,0'], $rows['Démarrages dus à l\'eau chaude par jour']);
 
         $importer->import('touch_20261110.csv', self::logfile(self::dayWithCycles('2026-11-10', 1)));
-        $this->client->request('GET', '/suivi/dhw');
+        $this->client->request('GET', '/dhw');
         self::assertSelectorTextContains('.subtitle + .note', 'Plus d\'une semaine sans cycle légionelles.');
     }
 
     public function testTheChosenThemeIsAppliedFromThePageRender(): void
     {
-        $crawler = $this->client->request('GET', '/suivi/');
+        $crawler = $this->client->request('GET', '/');
         self::assertNull($crawler->filter('html')->attr('data-theme'));
         self::assertSame('auto', $crawler->filter('input[name="theme"][checked]')->attr('value'));
 
         $this->client->getCookieJar()->set(new Cookie('theme', 'dark'));
-        $crawler = $this->client->request('GET', '/suivi/');
+        $crawler = $this->client->request('GET', '/');
         self::assertSame('dark', $crawler->filter('html')->attr('data-theme'));
         self::assertSame(['dark'], $crawler->filter('input[name="theme"][checked]')->extract(['value']));
 
         $this->client->getCookieJar()->set(new Cookie('theme', '"><script>'));
-        $crawler = $this->client->request('GET', '/suivi/');
+        $crawler = $this->client->request('GET', '/');
         self::assertNull($crawler->filter('html')->attr('data-theme'));
     }
 
@@ -152,13 +161,13 @@ final class MonitoringControllerTest extends WebTestCase
 
         $entityManager->persist($this->reading($lastMeasurement->modify('+85 minutes'), 30));
         $entityManager->flush();
-        $this->client->request('GET', '/suivi/');
+        $this->client->request('GET', '/');
         self::assertSelectorTextContains('.subtitle', '85 min avant le relevé');
         self::assertSelectorNotExists('.clock');
 
         $entityManager->persist($this->reading($lastMeasurement->modify('+86 minutes'), -7200));
         $entityManager->flush();
-        $this->client->request('GET', '/suivi/');
+        $this->client->request('GET', '/');
         self::assertSelectorTextContains('.clock', 'avance de 120 min');
     }
 
@@ -166,7 +175,7 @@ final class MonitoringControllerTest extends WebTestCase
     {
         $time = $recordedAt->getTimestamp() + new \DateTimeZone('Europe/Paris')->getOffset($recordedAt) - $boilerDelay;
 
-        return new Reading($recordedAt, [TouchVariables::CLOCK => ['label' => 'Heure de la régulation', 'value' => (float) $time, 'display' => '']]);
+        return new Reading($recordedAt, [TouchVariables::CLOCK => new ReadValue((float) $time)]);
     }
 
     public function testAugerPerStartReadsWithFrenchSeparators(): void
@@ -175,7 +184,7 @@ final class MonitoringControllerTest extends WebTestCase
         $entityManager->persist(self::completeDay('2026-01-15', 1, 80.0, 1500.0, 360.0));
         $entityManager->flush();
 
-        $crawler = $this->client->request('GET', '/suivi/day/2026-01-15');
+        $crawler = $this->client->request('GET', '/day/2026-01-15');
 
         self::assertResponseIsSuccessful();
         self::assertSame('80 / 1 500 s', $crawler->filter('.tile .value')->eq(2)->text());
@@ -183,7 +192,7 @@ final class MonitoringControllerTest extends WebTestCase
 
     public function testADayWithoutMeasurementResponds404(): void
     {
-        $this->client->request('GET', '/suivi/day/2026-01-01');
+        $this->client->request('GET', '/day/2026-01-01');
 
         self::assertResponseStatusCodeSame(404);
     }
@@ -194,7 +203,7 @@ final class MonitoringControllerTest extends WebTestCase
         $importer->import('touch_20261019.csv', self::logfile(self::dayWithCycles('2026-10-19', 10)));
         $importer->import('touch_20261021.csv', self::logfile(self::dayWithCycles('2026-10-21', 4)));
 
-        $this->client->request('GET', '/suivi/settings/new');
+        $this->client->request('GET', '/settings/new');
         $this->client->submitForm('Enregistrer', [
             'setting_change[effectiveAt]' => '2026-10-20T09:30',
             'setting_change[label]' => 'Chauffage 1 · limite de chauffe confort',

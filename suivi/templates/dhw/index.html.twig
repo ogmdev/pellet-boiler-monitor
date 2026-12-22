@@ -1,71 +1,71 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Eau chaude{% endblock %}
+{% block title %}{{ 'dhw.title'|trans }}{% endblock %}
 
 {% block body %}
-    <h1>Eau chaude</h1>
-    <p class="subtitle">Charges du ballon par jour, sur les {{ days|length }} derniers jours mesurés.</p>
+    <h1>{{ 'dhw.title'|trans }}</h1>
+    <p class="subtitle">{{ 'dhw.subtitle'|trans({days: days|length}) }}</p>
     {% if days is not empty %}
         <p class="note">
             {% if legionella %}
-                Dernière montée à {{ constant('App\\Entity\\Day::LEGIONELLA_TEMPERATURE')|number_format(0) }} °C le {{ legionella.date|format_date(pattern: 'EEEE dd/MM', locale: 'fr', timezone: false) }}.
-                {% if legionellaOverdue %}Plus d'une semaine sans cycle légionelles.{% endif %}
+                {{ 'dhw.legionella.last'|trans({temperature: legionellaTemperature, date: legionella.date|format_date(pattern: 'EEEE dd/MM', timezone: false)}) }}
+                {% if legionellaOverdue %}{{ 'dhw.legionella.overdue'|trans }}{% endif %}
             {% else %}
-                Aucune montée à {{ constant('App\\Entity\\Day::LEGIONELLA_TEMPERATURE')|number_format(0) }} °C sur ces jours.
+                {{ 'dhw.legionella.none'|trans({temperature: legionellaTemperature}) }}
             {% endif %}
         </p>
         {% if rise %}
             <p class="note{{ rise.reachedAt is null ? ' alert' }}">
-                Dernière montée hebdomadaire, {{ rise.day.date|format_date(pattern: 'EEEE dd/MM', locale: 'fr', timezone: false) }} :
+                {{ 'dhw.rise.title'|trans({date: rise.day.date|format_date(pattern: 'EEEE dd/MM', timezone: false)}) }}
                 {% if rise.reachedAt %}
-                    {{ constant('App\\Entity\\Day::LEGIONELLA_TEMPERATURE')|number_format(0) }} °C atteints à {{ rise.reachedAt }}, {{ rise.maximum|number_format(1, ',', ' ') }} °C au plus haut
-                    {%- if rise.marginMinutes is not null %} ; la plage finissant à {{ rise.slotEnd }}, il restait {{ rise.marginMinutes }} min de marge{% endif %}.
+                    {{ 'dhw.rise.reached'|trans({temperature: legionellaTemperature, time: rise.reachedAt, maximum: rise.maximum|number_format(1)}) }}
+                    {%- if rise.marginMinutes is not null %} ; {{ 'dhw.rise.margin'|trans({slot_end: rise.slotEnd, minutes: rise.marginMinutes}) }}{% endif %}.
                 {% else %}
-                    {{ rise.maximum|number_format(1, ',', ' ') }} °C au plus haut, à {{ rise.maximumAt }}{{ rise.slotEnd ? ', plage finissant à ' ~ rise.slotEnd }}.
-                    {% if rise.missingMinutes is not null %}Au rythme de la dernière demi-heure ({{ rise.slopeKPerMinute|number_format(2, ',', ' ') }} K/min), il manquait environ {{ rise.missingMinutes }} min de plage pour atteindre {{ constant('App\\Entity\\Day::LEGIONELLA_TEMPERATURE')|number_format(0) }} °C.{% endif %}
+                    {{ 'dhw.rise.not_reached'|trans({maximum: rise.maximum|number_format(1), time: rise.maximumAt}) }}{{ rise.slotEnd ? 'dhw.rise.slot_end'|trans({slot_end: rise.slotEnd}) }}.
+                    {% if rise.missingMinutes is not null %}{{ 'dhw.rise.missing'|trans({slope: rise.slopeKPerMinute|number_format(2), minutes: rise.missingMinutes, temperature: legionellaTemperature}) }}{% endif %}
                 {% endif %}
-                Ballon à {{ constant('App\\Monitoring\\LegionellaRise::RISE_THRESHOLD')|number_format(0) }} °C ou plus pendant {{ rise.minutesAboveThreshold }} min.
+                {{ 'dhw.rise.above_threshold'|trans({threshold: constant('App\\Monitoring\\LegionellaRise::RISE_THRESHOLD')|number_format, minutes: rise.minutesAboveThreshold}) }}
             </p>
         {% endif %}
     {% endif %}
 
     {% if days is empty %}
-        <p class="empty">Aucun journal importé pour l'instant.</p>
+        <p class="empty">{{ 'note.no_logfile'|trans }}</p>
     {% else %}
         <div class="scroll">
             <table>
                 <thead>
                     <tr>
-                        <th>Jour</th>
-                        <th class="number">Charges</th>
-                        <th class="number">Pompe</th>
-                        <th class="number">Ballon min</th>
-                        <th class="number">Ballon max</th>
-                        <th class="number">Démarrages dus à l'ECS</th>
-                        <th class="number">Démarrages du jour</th>
-                        <th>Légionelles ({{ constant('App\\Entity\\Day::LEGIONELLA_TEMPERATURE')|number_format(0) }} °C)</th>
+                        <th>{{ 'column.day'|trans }}</th>
+                        <th class="number">{{ 'dhw.column.charges'|trans }}</th>
+                        <th class="number">{{ 'dhw.column.pump'|trans }}</th>
+                        <th class="number">{{ 'dhw.column.tank_minimum'|trans }}</th>
+                        <th class="number">{{ 'dhw.column.tank_maximum'|trans }}</th>
+                        <th class="number">{{ 'dhw.column.dhw_starts'|trans }}</th>
+                        <th class="number">{{ 'dhw.column.starts'|trans }}</th>
+                        <th>{{ 'dhw.column.legionella'|trans({temperature: legionellaTemperature}) }}</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for day in days %}
                         <tr class="{{ day.complete ? '' : 'incomplete' }}">
-                            <td><a href="{{ path('app_day', {date: day.date|date('Y-m-d', false)}) }}#dhw">{{ day.date|format_date(pattern: 'EEE dd/MM', locale: 'fr', timezone: false) }}</a>{{ day.complete ? '' : ' *' }}</td>
+                            <td><a href="{{ path('app_day', {date: day.date|date('Y-m-d', false)}) }}#dhw">{{ day.date|format_date(pattern: 'EEE dd/MM', timezone: false) }}</a>{{ day.complete ? '' : ' *' }}</td>
                             <td class="number">{{ day.dhwCharges ?? '—' }}</td>
                             <td class="number">{{ day.dhwPumpMinutes }} min</td>
-                            <td class="number">{{ day.dhwTemperatureMin is null ? '—' : day.dhwTemperatureMin|number_format(1, ',', ' ') ~ ' °C' }}</td>
-                            <td class="number">{{ day.dhwTemperatureMax is null ? '—' : day.dhwTemperatureMax|number_format(1, ',', ' ') ~ ' °C' }}</td>
+                            <td class="number">{{ day.dhwTemperatureMin|quantity(1, '°C') }}</td>
+                            <td class="number">{{ day.dhwTemperatureMax|quantity(1, '°C') }}</td>
                             <td class="number">{{ day.dhwStarts ?? '—' }}</td>
                             <td class="number">{{ day.starts }}</td>
-                            <td>{{ day.legionellaReached ? 'atteints' }}</td>
+                            <td>{{ day.reachedDhwTemperature(legionellaTemperature) ? 'dhw.legionella.reached'|trans }}</td>
                         </tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
         <p class="note">
-            * Jour incomplet : moins de 23 h de mesures. Ballon : sonde d'enclenchement (<code>WW1 EinT</code>), au tiers bas du ballon, là où entre l'eau froide : l'eau tirée au robinet, prise en haut, est plus chaude, et le minimum ne dit pas ce qui reste d'eau chaude. 65 °C à cette sonde garantissent en revanche tout le volume au-dessus.
-            Une charge provoque un démarrage si le brûleur démarre pendant qu'elle tourne, ou pendant la demande qui la précède : le ballon sous sa consigne, au plus {{ constant('App\\Analysis\\DhwChargeDetector::MAX_DEMAND_MINUTES') }} min avant la pompe.
-            Légionelles : jours où le ballon atteint {{ constant('App\\Entity\\Day::LEGIONELLA_TEMPERATURE')|number_format(0) }} °C. — : jour pas encore recalculé.
+            {{ 'note.incomplete_day'|trans }} {{ 'dhw.note.probe'|trans|raw }}
+            {{ 'dhw.note.start'|trans({minutes: constant('App\\Analysis\\DhwChargeDetector::MAX_DEMAND_MINUTES')}) }}
+            {{ 'dhw.note.legionella'|trans({temperature: legionellaTemperature}) }} {{ 'note.day_not_recalculated'|trans }}
         </p>
     {% endif %}
 {% endblock %}

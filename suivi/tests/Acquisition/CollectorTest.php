@@ -57,6 +57,26 @@ final class CollectorTest extends KernelTestCase
         self::assertSame(SettingChange::SOURCE_TOUCH, $settingChanges[0]->getSource());
     }
 
+    public function testTheSameValueWithAnotherUnitTextIsNotASettingChange(): void
+    {
+        $this->collector()->takeReading();
+        $this->boiler->variables['CAPPL:LOCAL.hk[0].heizgrenze_heizen'][3] = 'degrés';
+        $this->collector()->takeReading();
+
+        self::assertSame([], self::service(SettingChangeRepository::class)->mostRecent());
+    }
+
+    public function testASettingTheBoilerDidNotAnswerBeforeIsNotASettingChange(): void
+    {
+        $setpoint = $this->boiler->variables['CAPPL:FA[0].pe_kesseltemperatur_soll'];
+        unset($this->boiler->variables['CAPPL:FA[0].pe_kesseltemperatur_soll']);
+        $this->collector()->takeReading();
+        $this->boiler->variables['CAPPL:FA[0].pe_kesseltemperatur_soll'] = $setpoint;
+        $this->collector()->takeReading();
+
+        self::assertSame([], self::service(SettingChangeRepository::class)->mostRecent());
+    }
+
     public function testLogsInAgainWhenTheSessionHasExpired(): void
     {
         $this->collector()->takeReading();

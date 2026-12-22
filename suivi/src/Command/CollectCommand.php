@@ -6,6 +6,7 @@ namespace App\Command;
 
 use App\Acquisition\Collector;
 use App\Monitoring\BoilerClock;
+use App\Touch\TouchLabels;
 use App\Touch\TouchVariables;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -17,19 +18,20 @@ final readonly class CollectCommand
     public function __construct(
         private Collector $collector,
         private BoilerClock $boilerClock,
+        private TouchLabels $touchLabels,
     ) {
     }
 
     public function __invoke(SymfonyStyle $io): int
     {
         foreach ($this->collector->collectLogfiles() as $result) {
-            $io->writeln(\sprintf('%s : %d lignes%s', $result->name, $result->rows, $result->unchanged ? ', inchangé' : ''));
+            $io->writeln($result->describe());
         }
 
         $reading = $this->collector->takeReading();
         $io->definitionList(
             ...array_map(
-                static fn (string $name): array => [$reading->getVariables()[$name]['label'] ?? $name => $reading->display($name) ?? '—'],
+                fn (string $name): array => [$this->touchLabels->label($name) => $reading->display($name) ?? '—'],
                 TouchVariables::READING,
             ),
         );
@@ -45,9 +47,9 @@ final readonly class CollectCommand
         if (null === $offset) {
             $io->warning('Heure de la chaudière illisible.');
         } elseif (BoilerClock::isDrifted($offset)) {
-            $io->warning(\sprintf('Horloge de la chaudière en %s : les plannings de chauffage et les mesures sont décalés d\'autant.', BoilerClock::describe($offset)));
+            $io->warning(\sprintf('Horloge de la chaudière en %s : les plannings de chauffage et les mesures sont décalés d\'autant.', $this->boilerClock->describe($offset)));
         } else {
-            $io->writeln(\sprintf('Horloge de la chaudière à l\'heure (%s).', BoilerClock::describe($offset)));
+            $io->writeln(\sprintf('Horloge de la chaudière à l\'heure (%s).', $this->boilerClock->describe($offset)));
         }
 
         return Command::SUCCESS;

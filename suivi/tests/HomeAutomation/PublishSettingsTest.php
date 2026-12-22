@@ -5,13 +5,12 @@ declare(strict_types=1);
 namespace App\Tests\HomeAutomation;
 
 use App\HomeAutomation\HomeAssistantBoiler;
-use App\Message\Collect;
+use App\Scheduler\Task\Collect;
 use App\Tests\ServiceAccess;
 use App\Tests\TestFixtures;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
-use Symfony\Component\Messenger\MessageBusInterface;
 
 final class PublishSettingsTest extends KernelTestCase
 {
@@ -30,7 +29,7 @@ final class PublishSettingsTest extends KernelTestCase
 
     public function testTheHourlyCollectPublishesTheSettingsRead(): void
     {
-        self::service(MessageBusInterface::class)->dispatch(new Collect());
+        self::service(Collect::class)();
 
         self::assertCount(1, $this->publisher->publications);
         self::assertSame([HomeAssistantBoiler::SETTINGS_TOPIC], array_keys($this->publisher->publications[0]));
@@ -43,7 +42,7 @@ final class PublishSettingsTest extends KernelTestCase
     {
         $this->publisher->enabled = false;
 
-        self::service(MessageBusInterface::class)->dispatch(new Collect());
+        self::service(Collect::class)();
 
         self::assertSame([], $this->publisher->publications);
     }

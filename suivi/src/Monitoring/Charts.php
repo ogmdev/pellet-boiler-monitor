@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace App\Monitoring;
 
+use App\Analysis\DaySummary;
 use App\Analysis\Minute;
 use App\Analysis\Phase;
-use App\Analysis\Recalculation;
 use App\Entity\Day;
 use App\Entity\Delivery;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\UX\Chartjs\Builder\ChartBuilderInterface;
 use Symfony\UX\Chartjs\Model\Chart;
 
@@ -27,6 +28,7 @@ final readonly class Charts
 
     public function __construct(
         private ChartBuilderInterface $builder,
+        private TranslatorInterface $translator,
     ) {
     }
 
@@ -48,7 +50,7 @@ final readonly class Charts
                 Phase::Ignition => $day->getIgnitionMinutes(),
                 Phase::Combustion => $day->getCombustionMinutes(),
                 default => $day->getBurnoutMinutes(),
-            } / 60, 2), 'heures'),
+            } / 60, 2), $this->translator->trans('chart.hours')),
             'starts' => $this->startsPerDay($calendar, $labels),
             'combustion' => $this->combustionPerStart($calendar, $labels),
             'byOutdoor' => $this->scatterBeforeAfter(
@@ -56,21 +58,21 @@ final readonly class Charts
                 $lastSettingChange,
                 static fn (Day $day): ?float => $day->getOutdoorTemperatureAverage(),
                 static fn (Day $day): int => $day->getStarts(),
-                'température extérieure moyenne (°C)',
-                'démarrages par jour',
+                $this->translator->trans('chart.average_outdoor_temperature'),
+                $this->translator->trans('chart.starts_per_day'),
             ),
             'auger' => $this->barsByPhase($calendar, $labels, static fn (Day $day, Phase $phase): float => round(match ($phase) {
                 Phase::Ignition => $day->getIgnitionAuger(),
                 Phase::Combustion => $day->getCombustionAuger(),
                 default => $day->getBurnoutAuger(),
-            }), 'secondes de vis'),
+            }), $this->translator->trans('chart.auger_seconds')),
             'augerByDegreeDays' => $this->scatterBeforeAfter(
                 $days,
                 $lastSettingChange,
                 static fn (Day $day): ?float => self::rounded($day->getDegreeDays(), 1),
                 static fn (Day $day): float => round($day->getTotalAuger()),
-                \sprintf('degrés-jours (base %s °C)', Recalculation::DEGREE_HOURS_BASE),
-                'secondes de vis par jour',
+                $this->translator->trans('chart.degree_days', ['base' => DaySummary::DEGREE_HOURS_BASE]),
+                $this->translator->trans('chart.auger_seconds_per_day'),
             ),
         ];
     }
@@ -86,20 +88,20 @@ final readonly class Charts
 
         return [
             'temperatures' => $this->chart(Chart::TYPE_LINE, $labels, [
-                $this->minuteCurve('Chaudière', self::SERIES[0], $measurements, static fn (Minute $measurement): ?float => $measurement->boilerTemperature),
-                $this->minuteCurve('Départ chauffage 1', self::SERIES[1], $measurements, static fn (Minute $measurement): ?float => $measurement->flow1),
-                $this->minuteCurve('Départ chauffage 2', self::SERIES[2], $measurements, static fn (Minute $measurement): ?float => $measurement->flow2),
+                $this->minuteCurve($this->translator->trans('chart.boiler'), self::SERIES[0], $measurements, static fn (Minute $measurement): ?float => $measurement->boilerTemperature),
+                $this->minuteCurve($this->translator->trans('chart.flow', ['circuit' => 1]), self::SERIES[1], $measurements, static fn (Minute $measurement): ?float => $measurement->flow1),
+                $this->minuteCurve($this->translator->trans('chart.flow', ['circuit' => 2]), self::SERIES[2], $measurements, static fn (Minute $measurement): ?float => $measurement->flow2),
             ], $this->minuteOptions()),
             'outdoor' => $this->chart(
                 Chart::TYPE_LINE,
                 $labels,
-                [$this->minuteCurve('Extérieure', self::OUTDOOR, $measurements, static fn (Minute $measurement): ?float => $measurement->outdoorTemperature)],
+                [$this->minuteCurve($this->translator->trans('chart.outdoor'), self::OUTDOOR, $measurements, static fn (Minute $measurement): ?float => $measurement->outdoorTemperature)],
                 $this->minuteOptions(legend: false),
             ),
             'dhw' => $this->chart(Chart::TYPE_LINE, $labels, [
-                $this->minuteCurve('Ballon', self::DHW, $measurements, static fn (Minute $measurement): ?float => $measurement->dhw),
-                [...$this->minuteCurve('Consigne du ballon', self::DHW, $measurements, static fn (Minute $measurement): ?float => $measurement->dhwSetpoint), 'borderWidth' => 1, 'borderDash' => [6, 4]],
-                $this->minuteCurve('Chaudière', self::SERIES[0], $measurements, static fn (Minute $measurement): ?float => $measurement->boilerTemperature),
+                $this->minuteCurve($this->translator->trans('chart.dhw'), self::DHW, $measurements, static fn (Minute $measurement): ?float => $measurement->dhw),
+                [...$this->minuteCurve($this->translator->trans('chart.dhw_setpoint'), self::DHW, $measurements, static fn (Minute $measurement): ?float => $measurement->dhwSetpoint), 'borderWidth' => 1, 'borderDash' => [6, 4]],
+                $this->minuteCurve($this->translator->trans('chart.boiler'), self::SERIES[0], $measurements, static fn (Minute $measurement): ?float => $measurement->boilerTemperature),
             ], $this->minuteOptions()),
         ];
     }
@@ -137,14 +139,14 @@ final readonly class Charts
         ];
 
         return $this->chart(Chart::TYPE_SCATTER, [], [
-            $row('Courbe en confort', self::SERIES[0], $curve->comfort, []),
-            $row('Courbe en réduit', self::SERIES[1], $curve->reduced, [6, 4]),
-            $scatter('Consigne demandée, confort', self::SERIES[0], true),
-            $scatter('Consigne demandée, réduit', self::SERIES[1], false),
+            $row($this->translator->trans('chart.curve_comfort'), self::SERIES[0], $curve->comfort, []),
+            $row($this->translator->trans('chart.curve_reduced'), self::SERIES[1], $curve->reduced, [6, 4]),
+            $scatter($this->translator->trans('chart.requested_setpoint_comfort'), self::SERIES[0], true),
+            $scatter($this->translator->trans('chart.requested_setpoint_reduced'), self::SERIES[1], false),
         ], [
             'scales' => [
-                'x' => ['title' => ['display' => true, 'text' => 'Température extérieure lue (°C)']],
-                'y' => ['title' => ['display' => true, 'text' => 'Consigne de départ (°C)']],
+                'x' => ['title' => ['display' => true, 'text' => $this->translator->trans('chart.outdoor_temperature_read')]],
+                'y' => ['title' => ['display' => true, 'text' => $this->translator->trans('chart.flow_setpoint')]],
             ],
         ]);
     }
@@ -166,9 +168,9 @@ final readonly class Charts
         ];
 
         return $this->chart(Chart::TYPE_LINE, $labels, [
-            ['fill' => '+2', ...$band('Maximum', $this->values($calendar, static fn (Day $day): ?float => self::rounded($day->getOutdoorTemperatureMax(), 1)))],
-            $this->curve('Moyenne', self::OUTDOOR, $calendar, $this->values($calendar, static fn (Day $day): ?float => self::rounded($day->getOutdoorTemperatureAverage(), 1))),
-            $band('Minimum', $this->values($calendar, static fn (Day $day): ?float => self::rounded($day->getOutdoorTemperatureMin(), 1))),
+            ['fill' => '+2', ...$band($this->translator->trans('chart.maximum'), $this->values($calendar, static fn (Day $day): ?float => self::rounded($day->getOutdoorTemperatureMax(), 1)))],
+            $this->curve($this->translator->trans('chart.average'), self::OUTDOOR, $calendar, $this->values($calendar, static fn (Day $day): ?float => self::rounded($day->getOutdoorTemperatureAverage(), 1))),
+            $band($this->translator->trans('chart.minimum'), $this->values($calendar, static fn (Day $day): ?float => self::rounded($day->getOutdoorTemperatureMin(), 1))),
         ], [
             'interaction' => ['mode' => 'index', 'intersect' => false],
             'plugins' => ['legend' => ['display' => false], 'filler' => ['drawTime' => 'beforeDatasetsDraw']],
@@ -189,7 +191,7 @@ final readonly class Charts
         $datasets = [];
         foreach ([Phase::Ignition, Phase::Combustion, Phase::Burnout] as $phase) {
             $datasets[] = [
-                'label' => $phase->label(),
+                'label' => $phase->trans($this->translator),
                 'backgroundColor' => $phase->color(),
                 'borderColor' => self::SURFACE,
                 'borderWidth' => 1,
@@ -216,7 +218,7 @@ final readonly class Charts
         $labels = array_map(static fn (Delivery $delivery): string => $delivery->getDate()->format('m/Y'), $deliveries);
 
         return $this->chart(Chart::TYPE_BAR, $labels, [[
-            'label' => 'Prix à la tonne',
+            'label' => $this->translator->trans('chart.price_per_tonne'),
             'backgroundColor' => self::SERIES[0],
             'borderColor' => self::SURFACE,
             'borderWidth' => 1,
@@ -227,7 +229,7 @@ final readonly class Charts
             'plugins' => ['legend' => ['display' => false]],
             'scales' => [
                 'x' => ['grid' => ['display' => false]],
-                'y' => ['beginAtZero' => true, 'title' => ['display' => true, 'text' => '€ par tonne']],
+                'y' => ['beginAtZero' => true, 'title' => ['display' => true, 'text' => $this->translator->trans('chart.euros_per_tonne')]],
             ],
         ]);
     }
@@ -239,13 +241,13 @@ final readonly class Charts
     private function startsPerDay(array $calendar, array $labels): Chart
     {
         return $this->chart(Chart::TYPE_LINE, $labels, [
-            $this->curve('Démarrages', self::SERIES[0], $calendar, $this->values($calendar, static fn (Day $day): int => $day->getStarts())),
+            $this->curve($this->translator->trans('chart.starts'), self::SERIES[0], $calendar, $this->values($calendar, static fn (Day $day): int => $day->getStarts())),
         ], [
             'interaction' => ['mode' => 'index', 'intersect' => false],
             'plugins' => ['legend' => ['display' => false]],
             'scales' => [
                 'x' => ['grid' => ['display' => false]],
-                'y' => ['beginAtZero' => true, 'title' => ['display' => true, 'text' => 'démarrages par jour']],
+                'y' => ['beginAtZero' => true, 'title' => ['display' => true, 'text' => $this->translator->trans('chart.starts_per_day')]],
             ],
         ]);
     }
@@ -257,13 +259,13 @@ final readonly class Charts
     private function combustionPerStart(array $calendar, array $labels): Chart
     {
         return $this->chart(Chart::TYPE_LINE, $labels, [
-            $this->curve('Combustion par démarrage', self::SERIES[0], $calendar, $this->values($calendar, static fn (Day $day): ?float => self::rounded($day->getCombustionPerStart(), 0))),
+            $this->curve($this->translator->trans('chart.combustion_per_start'), self::SERIES[0], $calendar, $this->values($calendar, static fn (Day $day): ?float => self::rounded($day->getCombustionPerStart(), 0))),
         ], [
             'interaction' => ['mode' => 'index', 'intersect' => false],
             'plugins' => ['legend' => ['display' => false]],
             'scales' => [
                 'x' => ['grid' => ['display' => false]],
-                'y' => ['beginAtZero' => true, 'title' => ['display' => true, 'text' => 'minutes']],
+                'y' => ['beginAtZero' => true, 'title' => ['display' => true, 'text' => $this->translator->trans('chart.minutes')]],
             ],
         ]);
     }
@@ -275,13 +277,15 @@ final readonly class Charts
      */
     private function scatterBeforeAfter(array $days, ?\DateTimeImmutable $lastSettingChange, callable $xValue, callable $yValue, string $xTitle, string $yTitle): Chart
     {
-        $series = ['Avant le dernier réglage' => [], 'Depuis le dernier réglage' => []];
+        $before = $this->translator->trans('chart.before_last_setting');
+        $since = $this->translator->trans('chart.since_last_setting');
+        $series = [$before => [], $since => []];
         foreach ($days as $day) {
             $x = $xValue($day);
             if (!$day->isComplete() || null === $x) {
                 continue;
             }
-            $key = $lastSettingChange instanceof \DateTimeImmutable && $day->getDate()->format('Y-m-d') > $lastSettingChange->format('Y-m-d') ? 'Depuis le dernier réglage' : 'Avant le dernier réglage';
+            $key = $lastSettingChange instanceof \DateTimeImmutable && $day->getDate()->format('Y-m-d') > $lastSettingChange->format('Y-m-d') ? $since : $before;
             $series[$key][] = ['x' => $x, 'y' => $yValue($day)];
         }
 
@@ -341,16 +345,13 @@ final readonly class Charts
      */
     private function calendar(array $days): array
     {
-        $byDate = [];
-        foreach ($days as $day) {
-            $byDate[$day->getDate()->format('Y-m-d')] = $day;
+        $byDate = Day::indexedByDate($days);
+        if ([] === $byDate) {
+            return [];
         }
         ksort($byDate);
         $first = array_key_first($byDate);
         $last = array_key_last($byDate);
-        if (null === $first || null === $last) {
-            return [];
-        }
 
         $calendar = [];
         $utc = new \DateTimeZone('UTC');

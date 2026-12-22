@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Touch;
 
-final class TouchConnectionException extends \RuntimeException
+use Symfony\Component\Messenger\Exception\UnrecoverableExceptionInterface;
+
+final class TouchConnectionException extends \RuntimeException implements UnrecoverableExceptionInterface
 {
 }

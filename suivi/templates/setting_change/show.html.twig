@@ -3,45 +3,45 @@
 {% block title %}{{ settingChange.label }}{% endblock %}
 
 {% block body %}
-    <p><a href="{{ path('app_setting_changes') }}">← Journal des réglages</a></p>
+    <p><a href="{{ path('app_setting_changes') }}">← {{ 'setting_change.index.title'|trans }}</a></p>
     <h1>{{ settingChange.label }}</h1>
     <p class="subtitle">
-        {{ settingChange.effectiveAt|date('d/m/Y à H:i') }} · {{ settingChange.oldValue ?? '—' }} → {{ settingChange.newValue ?? '—' }}
-        · <span class="badge">{{ settingChange.detected ? 'détecté sur la chaudière' : 'saisi' }}</span>
+        {{ 'setting_change.show.at'|trans({date: settingChange.effectiveAt|date('d/m/Y'), time: settingChange.effectiveAt|date('H:i')}) }} · {{ settingChange.oldValue ?? '—' }} → {{ settingChange.newValue ?? '—' }}
+        · <span class="badge">{{ settingChange.detected ? 'setting_change.origin.detected_on_boiler'|trans : 'setting_change.origin.entered'|trans }}</span>
     </p>
     {% if settingChange.comment %}<p>{{ settingChange.comment }}</p>{% endif %}
 
-    <h2>Avant et après</h2>
+    <h2>{{ 'setting_change.show.comparison'|trans }}</h2>
     <p class="note">
-        Moyennes sur les jours complets des {{ days }} jours qui précèdent et qui suivent le jour du changement, lui-même exclu.
-        Comparer aussi les températures extérieures et les degrés-jours : un écart de quelques degrés change tout. La vis par degré-jour corrige en partie de la météo ; les rapports (part, par démarrage, par degré-jour) portent sur les totaux de la période.
-        Autre période :
-        {% for n in [3, 7, 14, 30] %}{% if n != days %}<a href="{{ path('app_setting_change', {id: settingChange.id, days: n}) }}">{{ n }} jours</a> {% endif %}{% endfor %}
+        {{ 'setting_change.show.note.period'|trans({days: days}) }}
+        {{ 'setting_change.show.note.weather'|trans }}
+        {{ 'setting_change.show.other_period'|trans }}
+        {% for n in [3, 7, 14, 30] %}{% if n != days %}<a href="{{ path('app_setting_change', {id: settingChange.id, days: n}) }}">{{ 'setting_change.show.days'|trans({days: n}) }}</a> {% endif %}{% endfor %}
     </p>
     <table>
         <thead>
             <tr>
                 <th></th>
-                <th class="number">Avant ({{ comparison.before.days }} j)</th>
-                <th class="number">Après ({{ comparison.after.days }} j)</th>
-                <th class="number">Écart</th>
+                <th class="number">{{ 'setting_change.show.before'|trans({days: comparison.before.days}) }}</th>
+                <th class="number">{{ 'setting_change.show.after'|trans({days: comparison.after.days}) }}</th>
+                <th class="number">{{ 'setting_change.show.difference'|trans }}</th>
             </tr>
         </thead>
         <tbody>
             {% for key, indicator in indicators %}
                 {% set before = comparison.before.values[key] %}
                 {% set after = comparison.after.values[key] %}
-                {% set unit = indicator[1] ? ' ' ~ indicator[1] : '' %}
+                {% set unit = indicator[1] ? ' ' ~ indicator[1]|trans : '' %}
                 <tr>
-                    <td>{{ indicator[0] }}</td>
-                    <td class="number">{{ before is null ? '—' : before|number_format(indicator[2], ',', ' ') ~ unit }}</td>
-                    <td class="number">{{ after is null ? '—' : after|number_format(indicator[2], ',', ' ') ~ unit }}</td>
-                    <td class="number">{{ before is null or after is null ? '—' : ((after - before) > 0 ? '+' : '') ~ (after - before)|number_format(indicator[2], ',', ' ') ~ unit }}</td>
+                    <td>{{ indicator[0]|trans }}</td>
+                    <td class="number">{{ before is null ? '—' : before|number_format(indicator[2]) ~ unit }}</td>
+                    <td class="number">{{ after is null ? '—' : after|number_format(indicator[2]) ~ unit }}</td>
+                    <td class="number">{{ before is null or after is null ? '—' : ((after - before) > 0 ? '+' : '') ~ (after - before)|number_format(indicator[2]) ~ unit }}</td>
                 </tr>
             {% endfor %}
         </tbody>
     </table>
     {% if comparison.after.days == 0 %}
-        <p class="note">Pas encore de jour complet après ce changement.</p>
+        <p class="note">{{ 'setting_change.show.no_day_after'|trans }}</p>
     {% endif %}
 {% endblock %}

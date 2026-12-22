@@ -1,0 +1,1738 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file source-language="fr" target-language="fr" datatype="plaintext" original="file.ext">
+    <header>
+      <tool tool-id="symfony" tool-name="Symfony"/>
+    </header>
+    <body>
+      <trans-unit id="wPEuKmL" resname="action.cancel">
+        <source>action.cancel</source>
+        <target>Annuler</target>
+      </trans-unit>
+      <trans-unit id="Cd4XVNn" resname="action.delete">
+        <source>action.delete</source>
+        <target>Supprimer</target>
+      </trans-unit>
+      <trans-unit id="80bO76v" resname="action.save">
+        <source>action.save</source>
+        <target>Enregistrer</target>
+      </trans-unit>
+      <trans-unit id="3wzryn9" resname="app.brand">
+        <source>app.brand</source>
+        <target>Chauffage · suivi</target>
+      </trans-unit>
+      <trans-unit id="e0dJNWh" resname="app.default_title">
+        <source>app.default_title</source>
+        <target>Suivi</target>
+      </trans-unit>
+      <trans-unit id="BuUNoAU" resname="app.site">
+        <source>app.site</source>
+        <target>Chauffage</target>
+      </trans-unit>
+      <trans-unit id="_yVaJ_5" resname="chart.auger_seconds">
+        <source>chart.auger_seconds</source>
+        <target>secondes de vis</target>
+      </trans-unit>
+      <trans-unit id="8FrrI_e" resname="chart.auger_seconds_per_day">
+        <source>chart.auger_seconds_per_day</source>
+        <target>secondes de vis par jour</target>
+      </trans-unit>
+      <trans-unit id="aKJgdrh" resname="chart.average">
+        <source>chart.average</source>
+        <target>Moyenne</target>
+      </trans-unit>
+      <trans-unit id="PXfUdVx" resname="chart.average_outdoor_temperature">
+        <source>chart.average_outdoor_temperature</source>
+        <target>température extérieure moyenne (°C)</target>
+      </trans-unit>
+      <trans-unit id="6CYIqEN" resname="chart.before_last_setting">
+        <source>chart.before_last_setting</source>
+        <target>Avant le dernier réglage</target>
+      </trans-unit>
+      <trans-unit id="k_KdPv3" resname="chart.boiler">
+        <source>chart.boiler</source>
+        <target>Chaudière</target>
+      </trans-unit>
+      <trans-unit id="j.VMXWz" resname="chart.combustion_per_start">
+        <source>chart.combustion_per_start</source>
+        <target>Combustion par démarrage</target>
+      </trans-unit>
+      <trans-unit id="zzMcOT0" resname="chart.curve_comfort">
+        <source>chart.curve_comfort</source>
+        <target>Courbe en confort</target>
+      </trans-unit>
+      <trans-unit id="YplrbXN" resname="chart.curve_reduced">
+        <source>chart.curve_reduced</source>
+        <target>Courbe en réduit</target>
+      </trans-unit>
+      <trans-unit id="zNPsnqD" resname="chart.degree_days">
+        <source>chart.degree_days</source>
+        <target>degrés-jours (base {base} °C)</target>
+      </trans-unit>
+      <trans-unit id="2oDhOCB" resname="chart.dhw">
+        <source>chart.dhw</source>
+        <target>Ballon</target>
+      </trans-unit>
+      <trans-unit id="zbknfbk" resname="chart.dhw_setpoint">
+        <source>chart.dhw_setpoint</source>
+        <target>Consigne du ballon</target>
+      </trans-unit>
+      <trans-unit id="UpIxD_." resname="chart.euros_per_tonne">
+        <source>chart.euros_per_tonne</source>
+        <target>€ par tonne</target>
+      </trans-unit>
+      <trans-unit id="FTT8Ipt" resname="chart.flow">
+        <source>chart.flow</source>
+        <target>Départ chauffage {circuit}</target>
+      </trans-unit>
+      <trans-unit id="Cz.2E6q" resname="chart.flow_setpoint">
+        <source>chart.flow_setpoint</source>
+        <target>Consigne de départ (°C)</target>
+      </trans-unit>
+      <trans-unit id="Y5n4zAE" resname="chart.hours">
+        <source>chart.hours</source>
+        <target>heures</target>
+      </trans-unit>
+      <trans-unit id="kmKQ25W" resname="chart.maximum">
+        <source>chart.maximum</source>
+        <target>Maximum</target>
+      </trans-unit>
+      <trans-unit id="jHSDlR3" resname="chart.minimum">
+        <source>chart.minimum</source>
+        <target>Minimum</target>
+      </trans-unit>
+      <trans-unit id="qSQBgZZ" resname="chart.minutes">
+        <source>chart.minutes</source>
+        <target>minutes</target>
+      </trans-unit>
+      <trans-unit id="3Df8wN1" resname="chart.outdoor">
+        <source>chart.outdoor</source>
+        <target>Extérieure</target>
+      </trans-unit>
+      <trans-unit id="zASB1ba" resname="chart.outdoor_temperature_read">
+        <source>chart.outdoor_temperature_read</source>
+        <target>Température extérieure lue (°C)</target>
+      </trans-unit>
+      <trans-unit id="dJdVUDT" resname="chart.price_per_tonne">
+        <source>chart.price_per_tonne</source>
+        <target>Prix à la tonne</target>
+      </trans-unit>
+      <trans-unit id="LSACKpE" resname="chart.requested_setpoint_comfort">
+        <source>chart.requested_setpoint_comfort</source>
+        <target>Consigne demandée, confort</target>
+      </trans-unit>
+      <trans-unit id="LYEKLl3" resname="chart.requested_setpoint_reduced">
+        <source>chart.requested_setpoint_reduced</source>
+        <target>Consigne demandée, réduit</target>
+      </trans-unit>
+      <trans-unit id="uAyq3oM" resname="chart.since_last_setting">
+        <source>chart.since_last_setting</source>
+        <target>Depuis le dernier réglage</target>
+      </trans-unit>
+      <trans-unit id="sYeIoF6" resname="chart.starts">
+        <source>chart.starts</source>
+        <target>Démarrages</target>
+      </trans-unit>
+      <trans-unit id="2fZp1vI" resname="chart.starts_per_day">
+        <source>chart.starts_per_day</source>
+        <target>démarrages par jour</target>
+      </trans-unit>
+      <trans-unit id="1jNI740" resname="circuits.chart.curves">
+        <source>circuits.chart.curves</source>
+        <target>Courbes : consigne de départ que donnent les réglages actuels, bornée par le départ minimum et maximum.</target>
+      </trans-unit>
+      <trans-unit id="_93tI9R" resname="circuits.chart.deviation">
+        <source>circuits.chart.deviation</source>
+        <target>La formule retrouve la consigne à {deviation} K près (écart médian sur {minutes} minutes de pompe) : un écart de plus d'un degré dirait que la régulation ne suit pas la formule du README, ou qu'elle lisse la température extérieure.</target>
+      </trans-unit>
+      <trans-unit id="OzejvV6" resname="circuits.chart.no_pump">
+        <source>circuits.chart.no_pump</source>
+        <target>Aucune minute de pompe sur la période.</target>
+      </trans-unit>
+      <trans-unit id="a_ErZzl" resname="circuits.chart.pending">
+        <source>circuits.chart.pending</source>
+        <target>Le dernier réglage du circuit date du {since}, après la dernière mesure importée : le journal du Touch arrive avec environ 2 h de retard, les points suivront.</target>
+      </trans-unit>
+      <trans-unit id="dRcbfHz" resname="circuits.chart.points">
+        <source>circuits.chart.points</source>
+        <target>Points : moyenne horaire de la consigne demandée par la régulation, pompe en marche, depuis le {since} ({days} jours au plus, et pas avant le dernier réglage du circuit).</target>
+      </trans-unit>
+      <trans-unit id="k1p.N6q" resname="circuits.circuit">
+        <source>circuits.circuit</source>
+        <target>Chauffage {number}</target>
+      </trans-unit>
+      <trans-unit id="_JZZ4Hx" resname="circuits.column.at_maximum">
+        <source>circuits.column.at_maximum</source>
+        <target>Au maximum</target>
+      </trans-unit>
+      <trans-unit id="grQ7aX3" resname="circuits.column.at_minimum">
+        <source>circuits.column.at_minimum</source>
+        <target>Au minimum</target>
+      </trans-unit>
+      <trans-unit id="9gFK81A" resname="circuits.column.deviation">
+        <source>circuits.column.deviation</source>
+        <target>Écart moy.</target>
+      </trans-unit>
+      <trans-unit id="Kj0RME3" resname="circuits.column.flow">
+        <source>circuits.column.flow</source>
+        <target>Départ moy.</target>
+      </trans-unit>
+      <trans-unit id="YLGnmnq" resname="circuits.column.on_target">
+        <source>circuits.column.on_target</source>
+        <target>À ±{deviation} K</target>
+      </trans-unit>
+      <trans-unit id="i6g5r1P" resname="circuits.column.pump">
+        <source>circuits.column.pump</source>
+        <target>Pompe</target>
+      </trans-unit>
+      <trans-unit id="F2yEPnU" resname="circuits.column.setpoint">
+        <source>circuits.column.setpoint</source>
+        <target>Consigne moy.</target>
+      </trans-unit>
+      <trans-unit id="vV_RVEk" resname="circuits.curve">
+        <source>circuits.curve</source>
+        <target>Pente {slope}, pied {foot} °C, ambiance {comfort} °C en confort et {reduced} °C en réduit, départ entre {minimum} et {maximum} °C</target>
+      </trans-unit>
+      <trans-unit id="vViJImA" resname="circuits.curve_comfort_limit">
+        <source>circuits.curve_comfort_limit</source>
+        <target>, limite de chauffe {limit} °C en confort</target>
+      </trans-unit>
+      <trans-unit id="P1LsPKv" resname="circuits.curve_reduced_limit">
+        <source>circuits.curve_reduced_limit</source>
+        <target>et {limit} °C en réduit</target>
+      </trans-unit>
+      <trans-unit id="4jMxr9Z" resname="circuits.no_curve">
+        <source>circuits.no_curve</source>
+        <target>Aucun relevé des réglages de ce circuit pour l'instant : la collecte les lit chaque heure.</target>
+      </trans-unit>
+      <trans-unit id="l8WiHzh" resname="circuits.not_recalculated">
+        <source>circuits.not_recalculated</source>
+        <target>pas encore recalculé</target>
+      </trans-unit>
+      <trans-unit id="k6uckNW" resname="circuits.note.bounds">
+        <source>circuits.note.bounds</source>
+        <target>Au minimum, au maximum : part des minutes où la consigne de départ est collée à la borne réglée, sur celles dont un relevé horaire antérieur donne les bornes ; au-delà de 90 % au minimum, la courbe ne décide plus rien et changer la pente, le pied ou l'ambiance n'aurait aucun effet.</target>
+      </trans-unit>
+      <trans-unit id="qnH3CaU" resname="circuits.note.columns">
+        <source>circuits.note.columns</source>
+        <target>Toutes les colonnes portent sur les minutes où la pompe du circuit tourne.</target>
+      </trans-unit>
+      <trans-unit id="NsxxjpP" resname="circuits.note.deviation">
+        <source>circuits.note.deviation</source>
+        <target>Écart : départ mesuré moins consigne, en moyenne ; « à ±{deviation} K » : part des minutes où la vanne tient la consigne à un degré près.</target>
+      </trans-unit>
+      <trans-unit id="_V8hgHP" resname="circuits.note.not_read">
+        <source>circuits.note.not_read</source>
+        <target>— : réglages pas encore relevés ce jour-là.</target>
+      </trans-unit>
+      <trans-unit id="Etifd3Y" resname="circuits.subtitle">
+        <source>circuits.subtitle</source>
+        <target>Courbe de chauffe réglée, consignes de départ réellement demandées et régulation des vannes, par circuit.</target>
+      </trans-unit>
+      <trans-unit id="q5Op7SX" resname="circuits.title">
+        <source>circuits.title</source>
+        <target>Circuits de chauffage</target>
+      </trans-unit>
+      <trans-unit id="Wt9F90B" resname="clock.early_minutes">
+        <source>clock.early_minutes</source>
+        <target>avance de {minutes} min</target>
+      </trans-unit>
+      <trans-unit id="C_wYwop" resname="clock.early_seconds">
+        <source>clock.early_seconds</source>
+        <target>avance de {seconds} s</target>
+      </trans-unit>
+      <trans-unit id="9cOLnd5" resname="clock.late_minutes">
+        <source>clock.late_minutes</source>
+        <target>retard de {minutes} min</target>
+      </trans-unit>
+      <trans-unit id="L4N7cfe" resname="clock.late_seconds">
+        <source>clock.late_seconds</source>
+        <target>retard de {seconds} s</target>
+      </trans-unit>
+      <trans-unit id="Wiwysxc" resname="column.day">
+        <source>column.day</source>
+        <target>Jour</target>
+      </trans-unit>
+      <trans-unit id="4eRiTDW" resname="column.outdoor_average">
+        <source>column.outdoor_average</source>
+        <target>T ext. moy.</target>
+      </trans-unit>
+      <trans-unit id="c17rEiD" resname="comparison.auger_per_degree_day">
+        <source>comparison.auger_per_degree_day</source>
+        <target>Vis par degré-jour</target>
+      </trans-unit>
+      <trans-unit id="sUETdxW" resname="comparison.boiler_temperature">
+        <source>comparison.boiler_temperature</source>
+        <target>Température de chaudière moyenne</target>
+      </trans-unit>
+      <trans-unit id="DsEc0.8" resname="comparison.combustion_auger_per_start">
+        <source>comparison.combustion_auger_per_start</source>
+        <target>Vis de combustion par démarrage</target>
+      </trans-unit>
+      <trans-unit id="7mlA6OF" resname="comparison.combustion_hours">
+        <source>comparison.combustion_hours</source>
+        <target>Combustion par jour</target>
+      </trans-unit>
+      <trans-unit id="jb64IOy" resname="comparison.combustion_per_start">
+        <source>comparison.combustion_per_start</source>
+        <target>Combustion par démarrage</target>
+      </trans-unit>
+      <trans-unit id="3NQbXP5" resname="comparison.degree_days">
+        <source>comparison.degree_days</source>
+        <target>Degrés-jours par jour (base {base} °C)</target>
+      </trans-unit>
+      <trans-unit id="nV2yewv" resname="comparison.dhw_charges">
+        <source>comparison.dhw_charges</source>
+        <target>Charges d'eau chaude par jour</target>
+      </trans-unit>
+      <trans-unit id="j5LcEZG" resname="comparison.dhw_pump_minutes">
+        <source>comparison.dhw_pump_minutes</source>
+        <target>Pompe d'eau chaude par jour</target>
+      </trans-unit>
+      <trans-unit id="aFXbKYl" resname="comparison.dhw_starts">
+        <source>comparison.dhw_starts</source>
+        <target>Démarrages dus à l'eau chaude par jour</target>
+      </trans-unit>
+      <trans-unit id="M2OdI8G" resname="comparison.ignition_and_burnout_share">
+        <source>comparison.ignition_and_burnout_share</source>
+        <target>Allumage et fin dans le temps de marche</target>
+      </trans-unit>
+      <trans-unit id="rQ9xhNb" resname="comparison.ignition_auger">
+        <source>comparison.ignition_auger</source>
+        <target>Vis à l'allumage par jour</target>
+      </trans-unit>
+      <trans-unit id="0CWQYqA" resname="comparison.ignition_auger_per_start">
+        <source>comparison.ignition_auger_per_start</source>
+        <target>Vis d'allumage par démarrage</target>
+      </trans-unit>
+      <trans-unit id="s3Mn.AD" resname="comparison.ignition_auger_share">
+        <source>comparison.ignition_auger_share</source>
+        <target>Part de l'allumage dans la vis</target>
+      </trans-unit>
+      <trans-unit id="7rUJ.4g" resname="comparison.outdoor_temperature">
+        <source>comparison.outdoor_temperature</source>
+        <target>Température extérieure moyenne</target>
+      </trans-unit>
+      <trans-unit id="R4ig6Pl" resname="comparison.pump_hours">
+        <source>comparison.pump_hours</source>
+        <target>Pompes des circuits par jour</target>
+      </trans-unit>
+      <trans-unit id="m7nFHyI" resname="comparison.starts">
+        <source>comparison.starts</source>
+        <target>Démarrages par jour</target>
+      </trans-unit>
+      <trans-unit id="eydKk30" resname="comparison.starts_per_pump_hour">
+        <source>comparison.starts_per_pump_hour</source>
+        <target>Démarrages par heure de pompes</target>
+      </trans-unit>
+      <trans-unit id="Aa5VCMA" resname="comparison.total_auger">
+        <source>comparison.total_auger</source>
+        <target>Vis par jour</target>
+      </trans-unit>
+      <trans-unit id="xJLQTvF" resname="dashboard.auger.note">
+        <source>dashboard.auger.note</source>
+        <target>Temps de marche de la vis de trémie, reflet relatif des granulés brûlés : la vis tournée à l'allumage chauffe peu.</target>
+      </trans-unit>
+      <trans-unit id="69vnUrp" resname="dashboard.auger.title">
+        <source>dashboard.auger.title</source>
+        <target>Vis par jour</target>
+      </trans-unit>
+      <trans-unit id="mBPC7DH" resname="dashboard.auger_by_degree_days.note">
+        <source>dashboard.auger_by_degree_days.note</source>
+        <target>Jours complets seulement. À froid égal, un réglage qui économise des granulés fait descendre les points.</target>
+      </trans-unit>
+      <trans-unit id="qzu.cxD" resname="dashboard.auger_by_degree_days.title">
+        <source>dashboard.auger_by_degree_days.title</source>
+        <target>Vis selon les degrés-jours</target>
+      </trans-unit>
+      <trans-unit id="Ur8LTc0" resname="dashboard.by_outdoor.note">
+        <source>dashboard.by_outdoor.note</source>
+        <target>Jours complets seulement. À température égale, un réglage efficace fait descendre les points.</target>
+      </trans-unit>
+      <trans-unit id="NEWUXdn" resname="dashboard.by_outdoor.title">
+        <source>dashboard.by_outdoor.title</source>
+        <target>Démarrages selon la température extérieure</target>
+      </trans-unit>
+      <trans-unit id="x4xpSit" resname="dashboard.clock_drift">
+        <source>dashboard.clock_drift</source>
+        <target>L'horloge de la chaudière est en {drift} : ses plannings de chauffage et les mesures sont décalés d'autant. À régler sur la chaudière, en vérifiant l'heure obtenue (voir le README du suivi).</target>
+      </trans-unit>
+      <trans-unit id="hKAlgTB" resname="dashboard.column.auger">
+        <source>dashboard.column.auger</source>
+        <target>Vis</target>
+      </trans-unit>
+      <trans-unit id="SVm8HJE" resname="dashboard.column.auger_per_degree_day">
+        <source>dashboard.column.auger_per_degree_day</source>
+        <target>Vis / DJ</target>
+      </trans-unit>
+      <trans-unit id="W00s6An" resname="dashboard.column.boiler_average">
+        <source>dashboard.column.boiler_average</source>
+        <target>T chaudière moy.</target>
+      </trans-unit>
+      <trans-unit id="_GkQwYb" resname="dashboard.column.circuit_pumps">
+        <source>dashboard.column.circuit_pumps</source>
+        <target>Pompes circuits</target>
+      </trans-unit>
+      <trans-unit id="kGdYpIE" resname="dashboard.column.combustion">
+        <source>dashboard.column.combustion</source>
+        <target>Combustion</target>
+      </trans-unit>
+      <trans-unit id="xk1HXhw" resname="dashboard.column.degree_days">
+        <source>dashboard.column.degree_days</source>
+        <target>DJ</target>
+      </trans-unit>
+      <trans-unit id="HU42IfR" resname="dashboard.column.ignition_and_burnout">
+        <source>dashboard.column.ignition_and_burnout</source>
+        <target>Allumage + fin</target>
+      </trans-unit>
+      <trans-unit id="obrJjGC" resname="dashboard.column.ignition_share">
+        <source>dashboard.column.ignition_share</source>
+        <target>dont allumage</target>
+      </trans-unit>
+      <trans-unit id="KZMrJuC" resname="dashboard.column.per_start">
+        <source>dashboard.column.per_start</source>
+        <target>par démarrage</target>
+      </trans-unit>
+      <trans-unit id="gCjJLcQ" resname="dashboard.column.setting_changes">
+        <source>dashboard.column.setting_changes</source>
+        <target>Réglages</target>
+      </trans-unit>
+      <trans-unit id="1reifpI" resname="dashboard.column.starts">
+        <source>dashboard.column.starts</source>
+        <target>Démarrages</target>
+      </trans-unit>
+      <trans-unit id="g1Kkp4V" resname="dashboard.column.starts_per_pump_hour">
+        <source>dashboard.column.starts_per_pump_hour</source>
+        <target>Démarrages / h de pompes</target>
+      </trans-unit>
+      <trans-unit id="TkqxKJs" resname="dashboard.combustion.note">
+        <source>dashboard.combustion.note</source>
+        <target>Durée moyenne de combustion d'un cycle : des cycles plus longs usent moins la chaudière.</target>
+      </trans-unit>
+      <trans-unit id="u8EJ9I." resname="dashboard.combustion.title">
+        <source>dashboard.combustion.title</source>
+        <target>Combustion par démarrage</target>
+      </trans-unit>
+      <trans-unit id="j3KyxAe" resname="dashboard.days.note">
+        <source>dashboard.days.note</source>
+        <target>DJ : degrés-jours en base {base} °C de la sonde extérieure ; pas de vis par degré-jour sous {degree_days} degré-jour ; pas de démarrages par heure de pompes sous {pump_minutes} minutes de pompes.</target>
+      </trans-unit>
+      <trans-unit id="3H4MoRu" resname="dashboard.days.title">
+        <source>dashboard.days.title</source>
+        <target>Jours</target>
+      </trans-unit>
+      <trans-unit id="FVa1jZV" resname="dashboard.gaps">
+        <source>dashboard.gaps</source>
+        <target>Mesures manquantes sur les {days} derniers jours :</target>
+      </trans-unit>
+      <trans-unit id="eQ0sZGW" resname="dashboard.gaps_hint">
+        <source>dashboard.gaps_hint</source>
+        <target>Une coupure de la chaudière ou un redémarrage du Touch se note dans le journal des réglages.</target>
+      </trans-unit>
+      <trans-unit id="_bWUsnz" resname="dashboard.last_measurement">
+        <source>dashboard.last_measurement</source>
+        <target>Dernière mesure : {at}</target>
+      </trans-unit>
+      <trans-unit id="A4B8N61" resname="dashboard.logfile_delay">
+        <source>dashboard.logfile_delay</source>
+        <target>({minutes} min avant le relevé : le Touch écrit son journal en différé)</target>
+      </trans-unit>
+      <trans-unit id="l8nZ6iO" resname="dashboard.measurements_overdue">
+        <source>dashboard.measurements_overdue</source>
+        <target>Aucune nouvelle mesure depuis {hours} h, alors que le journal n'a d'ordinaire que 2 h de retard : la collecte ou la chaudière ne répondent plus.</target>
+      </trans-unit>
+      <trans-unit id="t4B4N5a" resname="dashboard.no_logfile">
+        <source>dashboard.no_logfile</source>
+        <target><![CDATA[Aucun journal importé pour l'instant. La collecte récupère les journaux de la chaudière chaque heure ; <code>bin/console app:logfiles:import</code> importe des fichiers existants.]]></target>
+      </trans-unit>
+      <trans-unit id="JNNLPHr" resname="dashboard.no_measurement">
+        <source>dashboard.no_measurement</source>
+        <target>Aucune mesure importée.</target>
+      </trans-unit>
+      <trans-unit id="Gylm9TQ" resname="dashboard.no_measurement_on">
+        <source>dashboard.no_measurement_on</source>
+        <target>Aucune mesure le</target>
+      </trans-unit>
+      <trans-unit id="1qYX7tk" resname="dashboard.outdoor.note">
+        <source>dashboard.outdoor.note</source>
+        <target>Courbe : moyenne du jour ; bande : du minimum au maximum. Point creux : jour incomplet. {marker} après la date, sur tous les graphiques : jour d'un réglage.</target>
+      </trans-unit>
+      <trans-unit id="7T3wptR" resname="dashboard.outdoor.title">
+        <source>dashboard.outdoor.title</source>
+        <target>Température extérieure par jour</target>
+      </trans-unit>
+      <trans-unit id="zQ6faYZ" resname="dashboard.phases.note">
+        <source>dashboard.phases.note</source>
+        <target>Allumage et fin de combustion sont du temps de marche sans production utile : plus leur part est faible, mieux la chaudière travaille.</target>
+      </trans-unit>
+      <trans-unit id="Bs.d5qA" resname="dashboard.phases.title">
+        <source>dashboard.phases.title</source>
+        <target>Temps de marche par jour</target>
+      </trans-unit>
+      <trans-unit id="fnNnAIT" resname="dashboard.reading_at">
+        <source>dashboard.reading_at</source>
+        <target>relevé du {at}</target>
+      </trans-unit>
+      <trans-unit id="pDqu6aZ" resname="dashboard.setting_changes.empty">
+        <source>dashboard.setting_changes.empty</source>
+        <target><![CDATA[Aucun réglage enregistré. Les changements faits sur la chaudière sont détectés à chaque relevé ; <a href="{url}">ajoutez-en un</a> à la main.]]></target>
+      </trans-unit>
+      <trans-unit id="Y0qNP_L" resname="dashboard.setting_changes.title">
+        <source>dashboard.setting_changes.title</source>
+        <target>Derniers réglages</target>
+      </trans-unit>
+      <trans-unit id="u_Px2rb" resname="dashboard.starts.note">
+        <source>dashboard.starts.note</source>
+        <target>Point creux : jour incomplet, dont le total n'est que partiel.</target>
+      </trans-unit>
+      <trans-unit id="GmHliXH" resname="dashboard.starts.title">
+        <source>dashboard.starts.title</source>
+        <target>Démarrages par jour</target>
+      </trans-unit>
+      <trans-unit id="P_UtDnu" resname="dashboard.tile.boiler">
+        <source>dashboard.tile.boiler</source>
+        <target>Température de chaudière</target>
+      </trans-unit>
+      <trans-unit id="baMzECB" resname="dashboard.tile.faults">
+        <source>dashboard.tile.faults</source>
+        <target>Défauts en mémoire</target>
+      </trans-unit>
+      <trans-unit id="xSQHCzX" resname="dashboard.tile.order_before">
+        <source>dashboard.tile.order_before</source>
+        <target>, à commander avant le {date}</target>
+      </trans-unit>
+      <trans-unit id="TVP5Lgc" resname="dashboard.tile.outdoor">
+        <source>dashboard.tile.outdoor</source>
+        <target>Température extérieure</target>
+      </trans-unit>
+      <trans-unit id="145Q4G3" resname="dashboard.tile.starts">
+        <source>dashboard.tile.starts</source>
+        <target>Démarrages depuis la mise en service</target>
+      </trans-unit>
+      <trans-unit id=".NckID4" resname="dashboard.tile.state">
+        <source>dashboard.tile.state</source>
+        <target>État de la chaudière</target>
+      </trans-unit>
+      <trans-unit id="tfIPXsA" resname="dashboard.tile.stock">
+        <source>dashboard.tile.stock</source>
+        <target>Granulés dans le silo (estimé)</target>
+      </trans-unit>
+      <trans-unit id="AckGMAp" resname="dashboard.title">
+        <source>dashboard.title</source>
+        <target>Tableau de bord</target>
+      </trans-unit>
+      <trans-unit id="ds4GyDP" resname="day.cycles.column.boiler">
+        <source>day.cycles.column.boiler</source>
+        <target>Chaudière</target>
+      </trans-unit>
+      <trans-unit id="QAXEmkg" resname="day.cycles.column.burnout">
+        <source>day.cycles.column.burnout</source>
+        <target>Fin</target>
+      </trans-unit>
+      <trans-unit id="XKRIaXU" resname="day.cycles.column.combustion">
+        <source>day.cycles.column.combustion</source>
+        <target>Combustion</target>
+      </trans-unit>
+      <trans-unit id="zGSz7VX" resname="day.cycles.column.draught">
+        <source>day.cycles.column.draught</source>
+        <target>Dépression</target>
+      </trans-unit>
+      <trans-unit id="UZr2Vaj" resname="day.cycles.column.duration">
+        <source>day.cycles.column.duration</source>
+        <target>Durée</target>
+      </trans-unit>
+      <trans-unit id="PHGbn4B" resname="day.cycles.column.flame">
+        <source>day.cycles.column.flame</source>
+        <target>Flamme max</target>
+      </trans-unit>
+      <trans-unit id="gT4WVno" resname="day.cycles.column.ignition">
+        <source>day.cycles.column.ignition</source>
+        <target>Allumage</target>
+      </trans-unit>
+      <trans-unit id="4qhqV5m" resname="day.cycles.column.start">
+        <source>day.cycles.column.start</source>
+        <target>Départ</target>
+      </trans-unit>
+      <trans-unit id="a4Mwy7j" resname="day.cycles.column.starts">
+        <source>day.cycles.column.starts</source>
+        <target>Démarrages</target>
+      </trans-unit>
+      <trans-unit id="rpLM3uT" resname="day.cycles.empty">
+        <source>day.cycles.empty</source>
+        <target>Aucun démarrage ce jour-là.</target>
+      </trans-unit>
+      <trans-unit id="vYEbL3q" resname="day.cycles.note">
+        <source>day.cycles.note</source>
+        <target>Démarrages : allumages lancés pendant le cycle ; plus d'un, c'est un allumage raté puis relancé, ou une relance sans arrêt complet. 0 : redémarrage à chaud, sans allumage ; — : cycle pas encore recalculé. Dépression : moyenne des minutes de combustion, mesurée / consigne.</target>
+      </trans-unit>
+      <trans-unit id="nxaoDga" resname="day.cycles.title">
+        <source>day.cycles.title</source>
+        <target>Cycles</target>
+      </trans-unit>
+      <trans-unit id="7CH72i6" resname="day.dhw.charge_starts">
+        <source>day.dhw.charge_starts</source>
+        <target>({count} démarrages)</target>
+      </trans-unit>
+      <trans-unit id="wH1w2St" resname="day.dhw.charges">
+        <source>day.dhw.charges</source>
+        <target>{count, plural, one {# charge} other {# charges}}</target>
+      </trans-unit>
+      <trans-unit id="alQLp7U" resname="day.dhw.charges_unknown">
+        <source>day.dhw.charges_unknown</source>
+        <target>— charge</target>
+      </trans-unit>
+      <trans-unit id="NMsITCF" resname="day.dhw.chart_note">
+        <source>day.dhw.chart_note</source>
+        <target>Température du ballon au tiers bas, où se trouve sa sonde, sa consigne en pointillés et la température de chaudière. Hors des plages du programme horaire, la consigne tombe au minimum du ballon.</target>
+      </trans-unit>
+      <trans-unit id="Xeur1qG" resname="day.dhw.column.boiler">
+        <source>day.dhw.column.boiler</source>
+        <target>Chaudière, début → min</target>
+      </trans-unit>
+      <trans-unit id="dTgyXqh" resname="day.dhw.column.burner">
+        <source>day.dhw.column.burner</source>
+        <target>Brûleur au début</target>
+      </trans-unit>
+      <trans-unit id="WuoZqvF" resname="day.dhw.column.charge">
+        <source>day.dhw.column.charge</source>
+        <target>Charge</target>
+      </trans-unit>
+      <trans-unit id="ZZ_EgWb" resname="day.dhw.column.demand">
+        <source>day.dhw.column.demand</source>
+        <target>Demande</target>
+      </trans-unit>
+      <trans-unit id="G45QnoX" resname="day.dhw.column.pump">
+        <source>day.dhw.column.pump</source>
+        <target>Pompe</target>
+      </trans-unit>
+      <trans-unit id="_sAHw0Q" resname="day.dhw.column.relation">
+        <source>day.dhw.column.relation</source>
+        <target>Lien avec les cycles</target>
+      </trans-unit>
+      <trans-unit id="9wdTjsv" resname="day.dhw.column.tank">
+        <source>day.dhw.column.tank</source>
+        <target>Ballon</target>
+      </trans-unit>
+      <trans-unit id="xnkNes7" resname="day.dhw.empty">
+        <source>day.dhw.empty</source>
+        <target>Aucune charge du ballon ce jour-là.</target>
+      </trans-unit>
+      <trans-unit id="ZL.3bdi" resname="day.dhw.legionella">
+        <source>day.dhw.legionella</source>
+        <target>{temperature, number} °C atteints pour les légionelles</target>
+      </trans-unit>
+      <trans-unit id="IS77AUH" resname="day.dhw.note">
+        <source>day.dhw.note</source>
+        <target>Demande : le ballon passe sous sa consigne, au plus {minutes} min avant la pompe. Une pause de la pompe, ballon sous sa consigne, ne coupe pas la charge ; la colonne Pompe en exclut les pauses. Une charge provoque un démarrage si le brûleur démarre entre la demande et la fin de la charge ; le brûleur au début est son état au moment de la demande.</target>
+      </trans-unit>
+      <trans-unit id="PNdqR6g" resname="day.dhw.pump">
+        <source>day.dhw.pump</source>
+        <target>{minutes} min de pompe</target>
+      </trans-unit>
+      <trans-unit id="Tb3uHnW" resname="day.dhw.range">
+        <source>day.dhw.range</source>
+        <target>ballon de {minimum} à {maximum} °C</target>
+      </trans-unit>
+      <trans-unit id="6BcnJH9" resname="day.dhw.starts">
+        <source>day.dhw.starts</source>
+        <target>{count, plural, one {# démarrage dû} other {# démarrages dus}} à l'eau chaude</target>
+      </trans-unit>
+      <trans-unit id="k7YoOQI" resname="day.dhw.starts_unknown">
+        <source>day.dhw.starts_unknown</source>
+        <target>— démarrage dû à l'eau chaude</target>
+      </trans-unit>
+      <trans-unit id="Tvpt.J9" resname="day.dhw.title">
+        <source>day.dhw.title</source>
+        <target>Eau chaude</target>
+      </trans-unit>
+      <trans-unit id="tPPP4Oj" resname="day.gaps">
+        <source>day.gaps</source>
+        <target>Mesures manquantes :</target>
+      </trans-unit>
+      <trans-unit id="FXgOLHQ" resname="day.gaps_hint">
+        <source>day.gaps_hint</source>
+        <target>Chaudière coupée, Touch redémarré ou horloge déplacée : à noter dans le journal des réglages si la cause est connue.</target>
+      </trans-unit>
+      <trans-unit id="CrPG5fX" resname="day.outdoor.range">
+        <source>day.outdoor.range</source>
+        <target>{minimum} au plus bas, {maximum} au plus haut.</target>
+      </trans-unit>
+      <trans-unit id="zPlMlom" resname="day.outdoor.title">
+        <source>day.outdoor.title</source>
+        <target>Température extérieure</target>
+      </trans-unit>
+      <trans-unit id="wGWure0" resname="day.setting_changes">
+        <source>day.setting_changes</source>
+        <target>Réglages ce jour-là :</target>
+      </trans-unit>
+      <trans-unit id="JP7Hcfb" resname="day.summary.combustion">
+        <source>day.summary.combustion</source>
+        <target>{duration} de combustion</target>
+      </trans-unit>
+      <trans-unit id="6vMjgJi" resname="day.summary.ignition_and_burnout">
+        <source>day.summary.ignition_and_burnout</source>
+        <target>{share} du temps de marche en allumage et fin</target>
+      </trans-unit>
+      <trans-unit id="yCQF6Bd" resname="day.summary.incomplete">
+        <source>day.summary.incomplete</source>
+        <target>jour incomplet</target>
+      </trans-unit>
+      <trans-unit id="I8XmBRi" resname="day.summary.outdoor">
+        <source>day.summary.outdoor</source>
+        <target>{temperature} dehors en moyenne</target>
+      </trans-unit>
+      <trans-unit id="RqItBUQ" resname="day.summary.starts">
+        <source>day.summary.starts</source>
+        <target>{count} démarrages</target>
+      </trans-unit>
+      <trans-unit id="FM.YzTA" resname="day.tile.auger">
+        <source>day.tile.auger</source>
+        <target>Vis sur la journée</target>
+      </trans-unit>
+      <trans-unit id="AzT1u5." resname="day.tile.auger_per_degree_day">
+        <source>day.tile.auger_per_degree_day</source>
+        <target>Vis par degré-jour</target>
+      </trans-unit>
+      <trans-unit id="8rUdusT" resname="day.tile.auger_per_start">
+        <source>day.tile.auger_per_start</source>
+        <target>Vis par démarrage, allumage / combustion</target>
+      </trans-unit>
+      <trans-unit id="CQ6_6hg" resname="day.tile.degree_days">
+        <source>day.tile.degree_days</source>
+        <target>Degrés-jours (base {base} °C)</target>
+      </trans-unit>
+      <trans-unit id="5DhM5XJ" resname="day.tile.draught">
+        <source>day.tile.draught</source>
+        <target>Dépression en combustion, mesurée / consigne</target>
+      </trans-unit>
+      <trans-unit id="2CqerOO" resname="day.tile.ignition_auger">
+        <source>day.tile.ignition_auger</source>
+        <target>Vis à l'allumage</target>
+      </trans-unit>
+      <trans-unit id="h8THMJR" resname="day.timeline.label">
+        <source>day.timeline.label</source>
+        <target>État du brûleur au fil de la journée</target>
+      </trans-unit>
+      <trans-unit id="q0nwVaT" resname="day.timeline.note">
+        <source>day.timeline.note</source>
+        <target>État du brûleur au fil de la journée, de 0 h à 24 h ; gris : arrêt.</target>
+      </trans-unit>
+      <trans-unit id="HzZHYOJ" resname="day.title">
+        <source>day.title</source>
+        <target>Journée du {date}</target>
+      </trans-unit>
+      <trans-unit id="J_cYPyu" resname="delivery.at_most">
+        <source>delivery.at_most</source>
+        <target>au plus</target>
+      </trans-unit>
+      <trans-unit id="2zJifke" resname="delivery.delete.expired">
+        <source>delivery.delete.expired</source>
+        <target>La confirmation a expiré : confirmez de nouveau.</target>
+      </trans-unit>
+      <trans-unit id="pfk_XZW" resname="delivery.delete.subtitle">
+        <source>delivery.delete.subtitle</source>
+        <target>Livraison du {date} : {mass} kg pour {cost} €. La suppression est définitive.</target>
+      </trans-unit>
+      <trans-unit id="dBP7JeS" resname="delivery.delete.title">
+        <source>delivery.delete.title</source>
+        <target>Supprimer la livraison</target>
+      </trans-unit>
+      <trans-unit id="cpXoaa9" resname="delivery.duplicate">
+        <source>delivery.duplicate</source>
+        <target>Cette livraison est déjà enregistrée : même date, même masse, même prix et mêmes frais.</target>
+      </trans-unit>
+      <trans-unit id="Zh9rqqu" resname="delivery.edit">
+        <source>delivery.edit</source>
+        <target>Modifier la livraison</target>
+      </trans-unit>
+      <trans-unit id="Vai8lCX" resname="delivery.form.delete">
+        <source>delivery.form.delete</source>
+        <target>Supprimer cette livraison</target>
+      </trans-unit>
+      <trans-unit id="drXigww" resname="delivery.form.fee">
+        <source>delivery.form.fee</source>
+        <target>Frais de livraison</target>
+      </trans-unit>
+      <trans-unit id="b77dkGe" resname="delivery.form.mass">
+        <source>delivery.form.mass</source>
+        <target>Masse livrée (kg)</target>
+      </trans-unit>
+      <trans-unit id="BA38YWO" resname="delivery.form.price_per_tonne">
+        <source>delivery.form.price_per_tonne</source>
+        <target>Prix à la tonne</target>
+      </trans-unit>
+      <trans-unit id="lNDSFau" resname="delivery.form.remaining">
+        <source>delivery.form.remaining</source>
+        <target>Reste estimé dans le silo avant la livraison (kg)</target>
+      </trans-unit>
+      <trans-unit id="zHfWOwU" resname="delivery.form.remaining_help">
+        <source>delivery.form.remaining_help</source>
+        <target>0 si le silo était vide, à laisser vide si le reste est inconnu.</target>
+      </trans-unit>
+      <trans-unit id="TTbNeSb" resname="delivery.form.subtitle">
+        <source>delivery.form.subtitle</source>
+        <target>Le reste dans le silo avant la livraison permet de calculer la consommation réelle, même estimé à vue.</target>
+      </trans-unit>
+      <trans-unit id="zfs6iTm" resname="delivery.index.add">
+        <source>delivery.index.add</source>
+        <target>Ajouter une livraison</target>
+      </trans-unit>
+      <trans-unit id="egGmgp8" resname="delivery.index.add_silo_check">
+        <source>delivery.index.add_silo_check</source>
+        <target>Noter un contrôle du silo</target>
+      </trans-unit>
+      <trans-unit id="HyRFzMF" resname="delivery.index.empty">
+        <source>delivery.index.empty</source>
+        <target>Aucune livraison enregistrée pour l'instant.</target>
+      </trans-unit>
+      <trans-unit id="Wjc5Nz_" resname="delivery.index.subtitle">
+        <source>delivery.index.subtitle</source>
+        <target>Ce qui entre dans le silo, ce que cela coûte et ce que la chaudière consomme d'une livraison à l'autre.</target>
+      </trans-unit>
+      <trans-unit id="d1oNf.Q" resname="delivery.index.title">
+        <source>delivery.index.title</source>
+        <target>Livraisons de granulés</target>
+      </trans-unit>
+      <trans-unit id="MFKtGpt" resname="delivery.list.column.cost">
+        <source>delivery.list.column.cost</source>
+        <target>Coût</target>
+      </trans-unit>
+      <trans-unit id="0KkQfbK" resname="delivery.list.column.date">
+        <source>delivery.list.column.date</source>
+        <target>Date</target>
+      </trans-unit>
+      <trans-unit id="DEKza4K" resname="delivery.list.column.fee">
+        <source>delivery.list.column.fee</source>
+        <target>Frais</target>
+      </trans-unit>
+      <trans-unit id="sMKU3VK" resname="delivery.list.column.mass">
+        <source>delivery.list.column.mass</source>
+        <target>Masse</target>
+      </trans-unit>
+      <trans-unit id="n4lhFUF" resname="delivery.list.column.price_per_tonne">
+        <source>delivery.list.column.price_per_tonne</source>
+        <target>Prix à la tonne</target>
+      </trans-unit>
+      <trans-unit id="SD.9kQs" resname="delivery.list.column.remaining">
+        <source>delivery.list.column.remaining</source>
+        <target>Reste avant</target>
+      </trans-unit>
+      <trans-unit id="Sn0bfUY" resname="delivery.list.note">
+        <source>delivery.list.note</source>
+        <target>Cliquez sur une date pour modifier ou supprimer la livraison. — : reste inconnu.</target>
+      </trans-unit>
+      <trans-unit id="st6pMiC" resname="delivery.list.title">
+        <source>delivery.list.title</source>
+        <target>Livraisons</target>
+      </trans-unit>
+      <trans-unit id="HVNFLg_" resname="delivery.new">
+        <source>delivery.new</source>
+        <target>Nouvelle livraison</target>
+      </trans-unit>
+      <trans-unit id="zgoaH_O" resname="delivery.periods.column.consumption">
+        <source>delivery.periods.column.consumption</source>
+        <target>Consommation</target>
+      </trans-unit>
+      <trans-unit id="xlyqvl1" resname="delivery.periods.column.duration">
+        <source>delivery.periods.column.duration</source>
+        <target>Durée</target>
+      </trans-unit>
+      <trans-unit id="6GXlMc1" resname="delivery.periods.column.per_day">
+        <source>delivery.periods.column.per_day</source>
+        <target>Par jour</target>
+      </trans-unit>
+      <trans-unit id="8w4MO_z" resname="delivery.periods.column.per_year">
+        <source>delivery.periods.column.per_year</source>
+        <target>Par an</target>
+      </trans-unit>
+      <trans-unit id="4FRZ_OT" resname="delivery.periods.column.period">
+        <source>delivery.periods.column.period</source>
+        <target>Période</target>
+      </trans-unit>
+      <trans-unit id="EDlNq_A" resname="delivery.periods.column.spent">
+        <source>delivery.periods.column.spent</source>
+        <target>Dépensé</target>
+      </trans-unit>
+      <trans-unit id="JF_j4b5" resname="delivery.periods.column.spent_per_year">
+        <source>delivery.periods.column.spent_per_year</source>
+        <target>Dépensé par an</target>
+      </trans-unit>
+      <trans-unit id="R_PjL24" resname="delivery.periods.inconsistent">
+        <source>delivery.periods.inconsistent</source>
+        <target>Une période donne une consommation négative : le reste à sa fin dépasse ce que le silo pouvait contenir. Corrigez ce reste sur la livraison concernée.</target>
+      </trans-unit>
+      <trans-unit id="9cddhzv" resname="delivery.periods.inconsistent_remaining">
+        <source>delivery.periods.inconsistent_remaining</source>
+        <target>reste incohérent</target>
+      </trans-unit>
+      <trans-unit id="BtPu9WV" resname="delivery.periods.need_remaining">
+        <source>delivery.periods.need_remaining</source>
+        <target>Indiquez le reste dans le silo sur une livraison, 0 s'il était vide, pour calculer une consommation à partir de celle-ci.</target>
+      </trans-unit>
+      <trans-unit id="qehCPDk" resname="delivery.periods.next_delivery">
+        <source>delivery.periods.next_delivery</source>
+        <target>La consommation se calculera à la prochaine livraison, car le reste de celle-ci est connu.</target>
+      </trans-unit>
+      <trans-unit id="1JcvE.H" resname="delivery.periods.note.definition">
+        <source>delivery.periods.note.definition</source>
+        <target>Une période va d'une livraison dont le reste est connu à la suivante dont le reste est connu : consommation = reste au début + livré − reste à la fin.</target>
+      </trans-unit>
+      <trans-unit id="YciTfQb" resname="delivery.periods.note.last">
+        <source>delivery.periods.note.last</source>
+        <target>Après le dernier reste connu, la période s'arrête à la dernière livraison et sa consommation est un maximum, car le silo n'était peut-être pas vide.</target>
+      </trans-unit>
+      <trans-unit id="ncx6aiw" resname="delivery.periods.note.rules">
+        <source>delivery.periods.note.rules</source>
+        <target>Les livraisons antérieures au premier reste connu n'entrent dans aucune période. Les livraisons d'un même jour comptent pour une seule, avec le plus petit reste indiqué. Dépensé : le coût des livraisons de la période, pas celui des granulés brûlés.</target>
+      </trans-unit>
+      <trans-unit id="ztj4wbo" resname="delivery.periods.overall">
+        <source>delivery.periods.overall</source>
+        <target>Ensemble, du {start} au {end}</target>
+      </trans-unit>
+      <trans-unit id="9qQU7z4" resname="delivery.periods.period">
+        <source>delivery.periods.period</source>
+        <target>Du {start} au {end}</target>
+      </trans-unit>
+      <trans-unit id=".1VFj7g" resname="delivery.periods.title">
+        <source>delivery.periods.title</source>
+        <target>Consommation par période</target>
+      </trans-unit>
+      <trans-unit id="CJBiid." resname="delivery.periods.years">
+        <source>delivery.periods.years</source>
+        <target>{years} ans</target>
+      </trans-unit>
+      <trans-unit id=".Bh5S2H" resname="delivery.prices.note">
+        <source>delivery.prices.note</source>
+        <target>Une barre par livraison, hors frais : l'écart entre deux barres ne représente pas la durée entre deux livraisons.</target>
+      </trans-unit>
+      <trans-unit id="fmJzjCD" resname="delivery.prices.title">
+        <source>delivery.prices.title</source>
+        <target>Prix à la tonne</target>
+      </trans-unit>
+      <trans-unit id="7EutXZF" resname="delivery.tile.consumption">
+        <source>delivery.tile.consumption</source>
+        <target>Consommation moyenne</target>
+      </trans-unit>
+      <trans-unit id="NJhp7t1" resname="delivery.tile.consumption_between">
+        <source>delivery.tile.consumption_between</source>
+        <target>Consommation moyenne du {start} au {end}</target>
+      </trans-unit>
+      <trans-unit id=".Np6IkN" resname="delivery.tile.delivered">
+        <source>delivery.tile.delivered</source>
+        <target>Livrées depuis le {date}, en {count, plural, one {# livraison} other {# livraisons}}</target>
+      </trans-unit>
+      <trans-unit id="hDmJQ0N" resname="delivery.tile.last_price">
+        <source>delivery.tile.last_price</source>
+        <target>Prix de la dernière livraison, hors frais</target>
+      </trans-unit>
+      <trans-unit id="xxAVHJA" resname="delivery.tile.spending">
+        <source>delivery.tile.spending</source>
+        <target>Dépense moyenne sur la même période</target>
+      </trans-unit>
+      <trans-unit id="sjsDDre" resname="delivery.tile.spent">
+        <source>delivery.tile.spent</source>
+        <target>Dépensés, frais compris</target>
+      </trans-unit>
+      <trans-unit id="XkpEOlB" resname="dhw.column.charges">
+        <source>dhw.column.charges</source>
+        <target>Charges</target>
+      </trans-unit>
+      <trans-unit id="oPOzJRN" resname="dhw.column.dhw_starts">
+        <source>dhw.column.dhw_starts</source>
+        <target>Démarrages dus à l'ECS</target>
+      </trans-unit>
+      <trans-unit id="lPZUQWd" resname="dhw.column.legionella">
+        <source>dhw.column.legionella</source>
+        <target>Légionelles ({temperature, number} °C)</target>
+      </trans-unit>
+      <trans-unit id="mgwTinW" resname="dhw.column.pump">
+        <source>dhw.column.pump</source>
+        <target>Pompe</target>
+      </trans-unit>
+      <trans-unit id="1Z2553E" resname="dhw.column.starts">
+        <source>dhw.column.starts</source>
+        <target>Démarrages du jour</target>
+      </trans-unit>
+      <trans-unit id="uhvxMIA" resname="dhw.column.tank_maximum">
+        <source>dhw.column.tank_maximum</source>
+        <target>Ballon max</target>
+      </trans-unit>
+      <trans-unit id="hxbqLSw" resname="dhw.column.tank_minimum">
+        <source>dhw.column.tank_minimum</source>
+        <target>Ballon min</target>
+      </trans-unit>
+      <trans-unit id="NmGjFQS" resname="dhw.legionella.last">
+        <source>dhw.legionella.last</source>
+        <target>Dernière montée à {temperature, number} °C le {date}.</target>
+      </trans-unit>
+      <trans-unit id="Il11KJt" resname="dhw.legionella.none">
+        <source>dhw.legionella.none</source>
+        <target>Aucune montée à {temperature, number} °C sur ces jours.</target>
+      </trans-unit>
+      <trans-unit id="B4H8h3N" resname="dhw.legionella.overdue">
+        <source>dhw.legionella.overdue</source>
+        <target>Plus d'une semaine sans cycle légionelles.</target>
+      </trans-unit>
+      <trans-unit id="ltYyoit" resname="dhw.legionella.reached">
+        <source>dhw.legionella.reached</source>
+        <target>atteints</target>
+      </trans-unit>
+      <trans-unit id="gI0lTM1" resname="dhw.note.legionella">
+        <source>dhw.note.legionella</source>
+        <target>Légionelles : jours où le ballon atteint {temperature, number} °C.</target>
+      </trans-unit>
+      <trans-unit id="VyND5yo" resname="dhw.note.probe">
+        <source>dhw.note.probe</source>
+        <target><![CDATA[Ballon : sonde d'enclenchement (<code>WW1 EinT</code>), au tiers bas du ballon, là où entre l'eau froide : l'eau tirée au robinet, prise en haut, est plus chaude, et le minimum ne dit pas ce qui reste d'eau chaude. 65 °C à cette sonde garantissent en revanche tout le volume au-dessus.]]></target>
+      </trans-unit>
+      <trans-unit id="bYz3Wk2" resname="dhw.note.start">
+        <source>dhw.note.start</source>
+        <target>Une charge provoque un démarrage si le brûleur démarre pendant qu'elle tourne, ou pendant la demande qui la précède : le ballon sous sa consigne, au plus {minutes} min avant la pompe.</target>
+      </trans-unit>
+      <trans-unit id="MnwkiN6" resname="dhw.rise.above_threshold">
+        <source>dhw.rise.above_threshold</source>
+        <target>Ballon à {threshold} °C ou plus pendant {minutes} min.</target>
+      </trans-unit>
+      <trans-unit id="nial3nQ" resname="dhw.rise.margin">
+        <source>dhw.rise.margin</source>
+        <target>la plage finissant à {slot_end}, il restait {minutes} min de marge</target>
+      </trans-unit>
+      <trans-unit id="hp3GoNj" resname="dhw.rise.missing">
+        <source>dhw.rise.missing</source>
+        <target>Au rythme de la dernière demi-heure ({slope} K/min), il manquait environ {minutes} min de plage pour atteindre {temperature, number} °C.</target>
+      </trans-unit>
+      <trans-unit id="lW9Oysi" resname="dhw.rise.not_reached">
+        <source>dhw.rise.not_reached</source>
+        <target>{maximum} °C au plus haut, à {time}</target>
+      </trans-unit>
+      <trans-unit id="iSeQK0b" resname="dhw.rise.reached">
+        <source>dhw.rise.reached</source>
+        <target>{temperature, number} °C atteints à {time}, {maximum} °C au plus haut</target>
+      </trans-unit>
+      <trans-unit id="8b8xv_x" resname="dhw.rise.slot_end">
+        <source>dhw.rise.slot_end</source>
+        <target>, plage finissant à {slot_end}</target>
+      </trans-unit>
+      <trans-unit id="eEKlcSb" resname="dhw.rise.title">
+        <source>dhw.rise.title</source>
+        <target>Dernière montée hebdomadaire, {date} :</target>
+      </trans-unit>
+      <trans-unit id="84KFT1f" resname="dhw.subtitle">
+        <source>dhw.subtitle</source>
+        <target>Charges du ballon par jour, sur les {days} derniers jours mesurés.</target>
+      </trans-unit>
+      <trans-unit id=".3eUGgY" resname="dhw.title">
+        <source>dhw.title</source>
+        <target>Eau chaude</target>
+      </trans-unit>
+      <trans-unit id="we_mt9K" resname="dhw_charge.during_cycle">
+        <source>dhw_charge.during_cycle</source>
+        <target>Pendant un cycle</target>
+      </trans-unit>
+      <trans-unit id="Tfpgwtd" resname="dhw_charge.start_caused">
+        <source>dhw_charge.start_caused</source>
+        <target>Démarrage provoqué</target>
+      </trans-unit>
+      <trans-unit id="iX9ZaqP" resname="dhw_charge.without_burner">
+        <source>dhw_charge.without_burner</source>
+        <target>Sans brûleur</target>
+      </trans-unit>
+      <trans-unit id="kymwqvX" resname="flash.delivery_added">
+        <source>flash.delivery_added</source>
+        <target>Livraison ajoutée.</target>
+      </trans-unit>
+      <trans-unit id="moC_AY3" resname="flash.delivery_changed">
+        <source>flash.delivery_changed</source>
+        <target>Livraison modifiée.</target>
+      </trans-unit>
+      <trans-unit id="M89ZHXl" resname="flash.delivery_deleted">
+        <source>flash.delivery_deleted</source>
+        <target>Livraison supprimée.</target>
+      </trans-unit>
+      <trans-unit id="eGKLcVn" resname="flash.setting_change_added">
+        <source>flash.setting_change_added</source>
+        <target>Réglage ajouté au journal.</target>
+      </trans-unit>
+      <trans-unit id="L3jcALT" resname="flash.silo_check_confirmation_expired">
+        <source>flash.silo_check_confirmation_expired</source>
+        <target>La confirmation a expiré : le contrôle du silo n'a pas été supprimé, recommencez.</target>
+      </trans-unit>
+      <trans-unit id="od7vs4Z" resname="flash.silo_check_deleted">
+        <source>flash.silo_check_deleted</source>
+        <target>Contrôle du silo supprimé.</target>
+      </trans-unit>
+      <trans-unit id="dYObog1" resname="flash.silo_check_saved">
+        <source>flash.silo_check_saved</source>
+        <target>Contrôle du silo enregistré.</target>
+      </trans-unit>
+      <trans-unit id="mQ05E47" resname="form.comment">
+        <source>form.comment</source>
+        <target>Commentaire</target>
+      </trans-unit>
+      <trans-unit id="JtqG4Zq" resname="form.date">
+        <source>form.date</source>
+        <target>Date</target>
+      </trans-unit>
+      <trans-unit id="pXLyt5R" resname="live.clock_drift">
+        <source>live.clock_drift</source>
+        <target>L'horloge de la chaudière est en {drift}.</target>
+      </trans-unit>
+      <trans-unit id="FAVBTsU" resname="live.controller_time">
+        <source>live.controller_time</source>
+        <target>heure de la régulation : {time}</target>
+      </trans-unit>
+      <trans-unit id="xeiL1Du" resname="live.last_reading">
+        <source>live.last_reading</source>
+        <target>Lecture directe indisponible : dernier relevé enregistré, du {at}</target>
+      </trans-unit>
+      <trans-unit id="KSYfYM7" resname="live.no_reading">
+        <source>live.no_reading</source>
+        <target>Lecture directe indisponible et aucun relevé n'a encore été enregistré.</target>
+      </trans-unit>
+      <trans-unit id="tV0Xlld" resname="live.note">
+        <source>live.note</source>
+        <target>Lecture directe sur la chaudière, sans rien y écrire, rafraîchie toutes les {interval} s ; une lecture de moins de {cache} s est réutilisée.</target>
+      </trans-unit>
+      <trans-unit id="YASXEey" resname="live.read_at">
+        <source>live.read_at</source>
+        <target>Lu sur la chaudière à {time}</target>
+      </trans-unit>
+      <trans-unit id="2VP6WA." resname="live.refresh_failed">
+        <source>live.refresh_failed</source>
+        <target>Rafraîchissement impossible : les valeurs ci-dessous ne sont plus à jour.</target>
+      </trans-unit>
+      <trans-unit id="kwMQJ23" resname="live.title">
+        <source>live.title</source>
+        <target>Maintenant</target>
+      </trans-unit>
+      <trans-unit id="mtuWE9l" resname="nav.circuits">
+        <source>nav.circuits</source>
+        <target>Circuits</target>
+      </trans-unit>
+      <trans-unit id="eSVO.Yw" resname="nav.dashboard">
+        <source>nav.dashboard</source>
+        <target>Tableau de bord</target>
+      </trans-unit>
+      <trans-unit id="IDwRXoG" resname="nav.deliveries">
+        <source>nav.deliveries</source>
+        <target>Livraisons</target>
+      </trans-unit>
+      <trans-unit id="yhZNxY9" resname="nav.dhw">
+        <source>nav.dhw</source>
+        <target>Eau chaude</target>
+      </trans-unit>
+      <trans-unit id="tTGi4Og" resname="nav.live">
+        <source>nav.live</source>
+        <target>Maintenant</target>
+      </trans-unit>
+      <trans-unit id="8t6Cgl." resname="nav.logout">
+        <source>nav.logout</source>
+        <target>Se déconnecter</target>
+      </trans-unit>
+      <trans-unit id="BFKL_LR" resname="nav.schedules">
+        <source>nav.schedules</source>
+        <target>Programmes</target>
+      </trans-unit>
+      <trans-unit id="tS_wzmQ" resname="nav.setting_changes">
+        <source>nav.setting_changes</source>
+        <target>Réglages</target>
+      </trans-unit>
+      <trans-unit id="UwM9rPr" resname="note.day_not_recalculated">
+        <source>note.day_not_recalculated</source>
+        <target>— : jour pas encore recalculé.</target>
+      </trans-unit>
+      <trans-unit id="OYqZ9KO" resname="note.incomplete_day">
+        <source>note.incomplete_day</source>
+        <target>* Jour incomplet : moins de 23 h de mesures.</target>
+      </trans-unit>
+      <trans-unit id="t.CcAlt" resname="note.no_logfile">
+        <source>note.no_logfile</source>
+        <target>Aucun journal importé pour l'instant.</target>
+      </trans-unit>
+      <trans-unit id="Vi3GW3r" resname="phase.alarm">
+        <source>phase.alarm</source>
+        <target>Alarme</target>
+      </trans-unit>
+      <trans-unit id="Iwp.kSF" resname="phase.burnout">
+        <source>phase.burnout</source>
+        <target>Fin de combustion</target>
+      </trans-unit>
+      <trans-unit id="vAFTDBp" resname="phase.combustion">
+        <source>phase.combustion</source>
+        <target>Combustion</target>
+      </trans-unit>
+      <trans-unit id="fTyqE9I" resname="phase.ignition">
+        <source>phase.ignition</source>
+        <target>Allumage</target>
+      </trans-unit>
+      <trans-unit id="ceCd16C" resname="phase.off">
+        <source>phase.off</source>
+        <target>Arrêt</target>
+      </trans-unit>
+      <trans-unit id="4C7Xjld" resname="phase.suction">
+        <source>phase.suction</source>
+        <target>Aspiration</target>
+      </trans-unit>
+      <trans-unit id="vmVXGEH" resname="schedules.changed">
+        <source>schedules.changed</source>
+        <target>changé</target>
+      </trans-unit>
+      <trans-unit id="blJoDmy" resname="schedules.column.dhw">
+        <source>schedules.column.dhw</source>
+        <target>Eau chaude (ballon)</target>
+      </trans-unit>
+      <trans-unit id="bVW83ei" resname="schedules.column.heating">
+        <source>schedules.column.heating</source>
+        <target>Chauffage {circuit} (ambiance)</target>
+      </trans-unit>
+      <trans-unit id="OjK6aJr" resname="schedules.constant">
+        <source>schedules.constant</source>
+        <target>constante à {setpoint, number} °C</target>
+      </trans-unit>
+      <trans-unit id="5WWy.jZ" resname="schedules.note.changed">
+        <source>schedules.note.changed</source>
+        <target>« Changé » : les plages de confort des circuits, ou les plages du ballon, commencent ou finissent à plus de {minutes} minutes de celles du même jour de la semaine précédente, les deux jours complets ; la bascule varie d'un jour à l'autre de quelques minutes. Le réduit et le hors gel ne comptent pas : l'un ou l'autre s'applique selon la température dehors, pas selon le programme. Le début d'une plage de circuit pendant une plage du ballon, les deux semaines, ne compte pas non plus : la charge du ballon passe en priorité et retarde la mise en confort d'une durée qui varie d'un jour à l'autre. Un changement de consigne se lit dans le journal des réglages, pas ici. Une plage modifiée sur la chaudière apparaît ainsi sans saisie ; un mode forcé ou une coupure le signale aussi, et c'est au journal des réglages de dire lequel.</target>
+      </trans-unit>
+      <trans-unit id="AvZdHNM" resname="schedules.note.program">
+        <source>schedules.note.program</source>
+        <target>Le programme lui-même ne se lit pas par l'interface du Touch ; ces heures sont celles où la régulation l'a appliqué, à la minute du journal près, avec l'horloge de la chaudière.</target>
+      </trans-unit>
+      <trans-unit id="zcX0SoG" resname="schedules.note.slot">
+        <source>schedules.note.slot</source>
+        <target>Une plage est un moment où la consigne dépasse d'au moins un demi-degré la plus basse du jour. Pour les circuits, chaque palier compte à part (confort, réduit) ; pour le ballon, la plage reste entière, la consigne affichée baissant de l'hystérésis une fois le ballon chargé.</target>
+      </trans-unit>
+      <trans-unit id="PMIcf1A" resname="schedules.otherwise">
+        <source>schedules.otherwise</source>
+        <target>sinon {setpoint, number} °C</target>
+      </trans-unit>
+      <trans-unit id="8Ybntsx" resname="schedules.slot">
+        <source>schedules.slot</source>
+        <target>{start}–{end} à {setpoint, number} °C</target>
+      </trans-unit>
+      <trans-unit id="ZFaKYhx" resname="schedules.subtitle">
+        <source>schedules.subtitle</source>
+        <target>Plages de confort des deux circuits et plages de charge du ballon, reconstituées chaque jour à partir des consignes du journal.</target>
+      </trans-unit>
+      <trans-unit id="Td_RzAy" resname="schedules.title">
+        <source>schedules.title</source>
+        <target>Programmes horaires</target>
+      </trans-unit>
+      <trans-unit id="TT3C_o8" resname="security.login.password">
+        <source>security.login.password</source>
+        <target>Mot de passe</target>
+      </trans-unit>
+      <trans-unit id="9h8zM93" resname="security.login.remember_me">
+        <source>security.login.remember_me</source>
+        <target>Rester connecté sur cet appareil</target>
+      </trans-unit>
+      <trans-unit id="8PsyqHR" resname="security.login.submit">
+        <source>security.login.submit</source>
+        <target>Se connecter</target>
+      </trans-unit>
+      <trans-unit id="KRx2tgU" resname="security.login.title">
+        <source>security.login.title</source>
+        <target>Connexion</target>
+      </trans-unit>
+      <trans-unit id="QeF6CpZ" resname="security.login.username">
+        <source>security.login.username</source>
+        <target>Identifiant</target>
+      </trans-unit>
+      <trans-unit id="CbeCSm3" resname="security.read_only">
+        <source>security.read_only</source>
+        <target>Vous êtes connecté en lecture seule : modifier les données demande un compte administrateur.</target>
+      </trans-unit>
+      <trans-unit id="_a4SlkV" resname="setting_change.column.after">
+        <source>setting_change.column.after</source>
+        <target>Après</target>
+      </trans-unit>
+      <trans-unit id="511E1n7" resname="setting_change.column.before">
+        <source>setting_change.column.before</source>
+        <target>Avant</target>
+      </trans-unit>
+      <trans-unit id="p0l2hNk" resname="setting_change.column.date">
+        <source>setting_change.column.date</source>
+        <target>Date</target>
+      </trans-unit>
+      <trans-unit id="M_sa_27" resname="setting_change.column.label">
+        <source>setting_change.column.label</source>
+        <target>Réglage</target>
+      </trans-unit>
+      <trans-unit id="CIcFkZU" resname="setting_change.column.origin">
+        <source>setting_change.column.origin</source>
+        <target>Origine</target>
+      </trans-unit>
+      <trans-unit id="x1neGC9" resname="setting_change.form.comment">
+        <source>setting_change.form.comment</source>
+        <target>Pourquoi, et ce qu'on en attend</target>
+      </trans-unit>
+      <trans-unit id="ITK2Ov4" resname="setting_change.form.effective_at">
+        <source>setting_change.form.effective_at</source>
+        <target>Date du changement</target>
+      </trans-unit>
+      <trans-unit id="bgnM3Dh" resname="setting_change.form.label">
+        <source>setting_change.form.label</source>
+        <target>Réglage</target>
+      </trans-unit>
+      <trans-unit id="13N3Z0V" resname="setting_change.form.label_placeholder">
+        <source>setting_change.form.label_placeholder</source>
+        <target>Chauffage 1 · limite de chauffe confort</target>
+      </trans-unit>
+      <trans-unit id="LsNoixL" resname="setting_change.form.new_value">
+        <source>setting_change.form.new_value</source>
+        <target>Après</target>
+      </trans-unit>
+      <trans-unit id="_8l1y7p" resname="setting_change.form.old_value">
+        <source>setting_change.form.old_value</source>
+        <target>Avant</target>
+      </trans-unit>
+      <trans-unit id="DjGPh39" resname="setting_change.index.add">
+        <source>setting_change.index.add</source>
+        <target>Ajouter un réglage</target>
+      </trans-unit>
+      <trans-unit id="eCzDfmx" resname="setting_change.index.empty">
+        <source>setting_change.index.empty</source>
+        <target>Aucun réglage pour l'instant.</target>
+      </trans-unit>
+      <trans-unit id="McUrJhZ" resname="setting_change.index.subtitle">
+        <source>setting_change.index.subtitle</source>
+        <target>Chaque changement daté, pour comparer le fonctionnement avant et après. Les changements faits sur la chaudière sont détectés à chaque relevé horaire.</target>
+      </trans-unit>
+      <trans-unit id="NHsWOGc" resname="setting_change.index.title">
+        <source>setting_change.index.title</source>
+        <target>Journal des réglages</target>
+      </trans-unit>
+      <trans-unit id="ekWO3Ow" resname="setting_change.new.subtitle">
+        <source>setting_change.new.subtitle</source>
+        <target>Pour un changement que la collecte ne voit pas : intervention du technicien, matériel, granulés, ramonage…</target>
+      </trans-unit>
+      <trans-unit id="1B4ROPg" resname="setting_change.new.title">
+        <source>setting_change.new.title</source>
+        <target>Nouveau réglage</target>
+      </trans-unit>
+      <trans-unit id="YDkUdOs" resname="setting_change.origin.detected">
+        <source>setting_change.origin.detected</source>
+        <target>détecté</target>
+      </trans-unit>
+      <trans-unit id="SIBPWtr" resname="setting_change.origin.detected_on_boiler">
+        <source>setting_change.origin.detected_on_boiler</source>
+        <target>détecté sur la chaudière</target>
+      </trans-unit>
+      <trans-unit id="fWRXJiY" resname="setting_change.origin.entered">
+        <source>setting_change.origin.entered</source>
+        <target>saisi</target>
+      </trans-unit>
+      <trans-unit id="yQjFsI8" resname="setting_change.show.after">
+        <source>setting_change.show.after</source>
+        <target>Après ({days} j)</target>
+      </trans-unit>
+      <trans-unit id="M2PLbdD" resname="setting_change.show.at">
+        <source>setting_change.show.at</source>
+        <target>{date} à {time}</target>
+      </trans-unit>
+      <trans-unit id=".WuexFv" resname="setting_change.show.before">
+        <source>setting_change.show.before</source>
+        <target>Avant ({days} j)</target>
+      </trans-unit>
+      <trans-unit id="pMLIVBk" resname="setting_change.show.comparison">
+        <source>setting_change.show.comparison</source>
+        <target>Avant et après</target>
+      </trans-unit>
+      <trans-unit id="w_hK1h7" resname="setting_change.show.days">
+        <source>setting_change.show.days</source>
+        <target>{days} jours</target>
+      </trans-unit>
+      <trans-unit id="ZuvpiOL" resname="setting_change.show.difference">
+        <source>setting_change.show.difference</source>
+        <target>Écart</target>
+      </trans-unit>
+      <trans-unit id="i0wGePk" resname="setting_change.show.no_day_after">
+        <source>setting_change.show.no_day_after</source>
+        <target>Pas encore de jour complet après ce changement.</target>
+      </trans-unit>
+      <trans-unit id="xLqGfSL" resname="setting_change.show.note.period">
+        <source>setting_change.show.note.period</source>
+        <target>Moyennes sur les jours complets des {days} jours qui précèdent et qui suivent le jour du changement, lui-même exclu.</target>
+      </trans-unit>
+      <trans-unit id="ReLUyQK" resname="setting_change.show.note.weather">
+        <source>setting_change.show.note.weather</source>
+        <target>Comparer aussi les températures extérieures et les degrés-jours : un écart de quelques degrés change tout. La vis par degré-jour corrige en partie de la météo ; les rapports (part, par démarrage, par degré-jour) portent sur les totaux de la période.</target>
+      </trans-unit>
+      <trans-unit id="BwvvVrC" resname="setting_change.show.other_period">
+        <source>setting_change.show.other_period</source>
+        <target>Autre période :</target>
+      </trans-unit>
+      <trans-unit id="FuL29Y0" resname="silo_check.form.remaining">
+        <source>silo_check.form.remaining</source>
+        <target>Reste estimé dans le silo (kg)</target>
+      </trans-unit>
+      <trans-unit id="Zr6CVJZ" resname="silo_check.form.remaining_help">
+        <source>silo_check.form.remaining_help</source>
+        <target>À vue ou par pesée, le soir de préférence : la vis du jour même ne compte qu'à partir du lendemain.</target>
+      </trans-unit>
+      <trans-unit id="9FdZfRY" resname="silo_check.subtitle">
+        <source>silo_check.subtitle</source>
+        <target>Le reste dans le silo, même estimé à vue, sert de point de départ au stock : la vis brûlée depuis s'en déduit chaque jour.</target>
+      </trans-unit>
+      <trans-unit id="brXC6X7" resname="silo_check.title">
+        <source>silo_check.title</source>
+        <target>Contrôle du silo</target>
+      </trans-unit>
+      <trans-unit id="bvwhv3Q" resname="stock.note.burned">
+        <source>stock.note.burned</source>
+        <target>Brûlé : temps de vis à {rate} g/s, estimation à ±{uncertainty} % ; un jour sans mesure compte au rythme récent.</target>
+      </trans-unit>
+      <trans-unit id="pjvpIwc" resname="stock.note.delivered_since">
+        <source>stock.note.delivered_since</source>
+        <target>, plus {delivered} kg livrés depuis</target>
+      </trans-unit>
+      <trans-unit id="OarrqpD" resname="stock.note.empty_date">
+        <source>stock.note.empty_date</source>
+        <target>Date de vide : au plus haut du rythme récent et de la moyenne de l'année, depuis le bas de la fourchette ; la commande la précède de {days} jours. Un hiver plus froid l'avance.</target>
+      </trans-unit>
+      <trans-unit id="QSwTWrT" resname="stock.note.start_delivery">
+        <source>stock.note.start_delivery</source>
+        <target>Point de départ : la livraison du {date}, {remaining} kg dans le silo</target>
+      </trans-unit>
+      <trans-unit id="rcMJQwO" resname="stock.note.start_silo_check">
+        <source>stock.note.start_silo_check</source>
+        <target>Point de départ : le contrôle du silo du {date}, {remaining} kg dans le silo</target>
+      </trans-unit>
+      <trans-unit id="PUBNMgv" resname="stock.tile.annual_rate">
+        <source>stock.tile.annual_rate</source>
+        <target>(moyenne de l'année : {rate} kg/j)</target>
+      </trans-unit>
+      <trans-unit id="hhViZDc" resname="stock.tile.burned">
+        <source>stock.tile.burned</source>
+        <target>Brûlés depuis le {date}</target>
+      </trans-unit>
+      <trans-unit id="T5rwCoE" resname="stock.tile.days_without_measurement">
+        <source>stock.tile.days_without_measurement</source>
+        <target>, dont {count, plural, one {# jour} other {# jours}} sans mesure</target>
+      </trans-unit>
+      <trans-unit id="eXhW74." resname="stock.tile.empty_around">
+        <source>stock.tile.empty_around</source>
+        <target>(silo vide vers le {date})</target>
+      </trans-unit>
+      <trans-unit id="Gqeu3KB" resname="stock.tile.estimate">
+        <source>stock.tile.estimate</source>
+        <target>Stock estimé, de {minimum} à {maximum} t</target>
+      </trans-unit>
+      <trans-unit id="E2kokHd" resname="stock.tile.order_before">
+        <source>stock.tile.order_before</source>
+        <target>À commander avant</target>
+      </trans-unit>
+      <trans-unit id="shu5MLi" resname="stock.tile.rate">
+        <source>stock.tile.rate</source>
+        <target>Rythme des {days} derniers jours complets</target>
+      </trans-unit>
+      <trans-unit id="fqYmDgq" resname="stock.title">
+        <source>stock.title</source>
+        <target>Stock dans le silo</target>
+      </trans-unit>
+      <trans-unit id="TGjAEjh" resname="stock.unknown">
+        <source>stock.unknown</source>
+        <target>Stock inconnu : aucun reste noté depuis la dernière livraison, ou plus de {days} jours sans mesure depuis. Notez un contrôle du silo, même estimé à vue, pour suivre le stock et la date de commande.</target>
+      </trans-unit>
+      <trans-unit id="suizpO6" resname="theme.auto">
+        <source>theme.auto</source>
+        <target>Automatique</target>
+      </trans-unit>
+      <trans-unit id="AiQ2sfU" resname="theme.auto_aria">
+        <source>theme.auto_aria</source>
+        <target>Thème automatique</target>
+      </trans-unit>
+      <trans-unit id="5ZYx62e" resname="theme.dark">
+        <source>theme.dark</source>
+        <target>Sombre</target>
+      </trans-unit>
+      <trans-unit id="fvDa6Jq" resname="theme.dark_aria">
+        <source>theme.dark_aria</source>
+        <target>Thème sombre</target>
+      </trans-unit>
+      <trans-unit id="MyfvLXh" resname="theme.legend">
+        <source>theme.legend</source>
+        <target>Thème</target>
+      </trans-unit>
+      <trans-unit id="8z17OnR" resname="theme.light">
+        <source>theme.light</source>
+        <target>Clair</target>
+      </trans-unit>
+      <trans-unit id="n.X5tSo" resname="theme.light_aria">
+        <source>theme.light_aria</source>
+        <target>Thème clair</target>
+      </trans-unit>
+      <trans-unit id="ITf2h6k" resname="unit.celsius">
+        <source>unit.celsius</source>
+        <target>°C</target>
+      </trans-unit>
+      <trans-unit id="0Yx5Yn9" resname="unit.degree_days">
+        <source>unit.degree_days</source>
+        <target>DJ</target>
+      </trans-unit>
+      <trans-unit id="zZrS0g7" resname="unit.euros_per_year">
+        <source>unit.euros_per_year</source>
+        <target>€/an</target>
+      </trans-unit>
+      <trans-unit id="SJjQjSn" resname="unit.hours">
+        <source>unit.hours</source>
+        <target>h</target>
+      </trans-unit>
+      <trans-unit id="HKc8NrN" resname="unit.kg_per_day">
+        <source>unit.kg_per_day</source>
+        <target>kg/j</target>
+      </trans-unit>
+      <trans-unit id=".u29bEC" resname="unit.minutes">
+        <source>unit.minutes</source>
+        <target>min</target>
+      </trans-unit>
+      <trans-unit id="vRtJFAa" resname="unit.percent">
+        <source>unit.percent</source>
+        <target>%</target>
+      </trans-unit>
+      <trans-unit id="iBMvsDn" resname="unit.seconds">
+        <source>unit.seconds</source>
+        <target>s</target>
+      </trans-unit>
+      <trans-unit id="lVPp05b" resname="unit.seconds_per_degree_day">
+        <source>unit.seconds_per_degree_day</source>
+        <target>s/DJ</target>
+      </trans-unit>
+      <trans-unit id="44acOws" resname="unit.tonnes_per_year">
+        <source>unit.tonnes_per_year</source>
+        <target>t/an</target>
+      </trans-unit>
+      <trans-unit id="JoHz4RL" resname="touch.variable.state">
+        <source>touch.variable.state</source>
+        <target>État</target>
+      </trans-unit>
+      <trans-unit id="cK5iX9C" resname="touch.variable.temperature">
+        <source>touch.variable.temperature</source>
+        <target>Température</target>
+      </trans-unit>
+      <trans-unit id="dRN2eTg" resname="touch.variable.flame_temperature">
+        <source>touch.variable.flame_temperature</source>
+        <target>Température de flamme</target>
+      </trans-unit>
+      <trans-unit id="QCA4Ppb" resname="touch.variable.burner_starts">
+        <source>touch.variable.burner_starts</source>
+        <target>Démarrages du brûleur</target>
+      </trans-unit>
+      <trans-unit id="bMo5uGs" resname="touch.variable.ignitions">
+        <source>touch.variable.ignitions</source>
+        <target>Allumages</target>
+      </trans-unit>
+      <trans-unit id="4pFzKS8" resname="touch.variable.burner_hours">
+        <source>touch.variable.burner_hours</source>
+        <target>Heures de brûleur</target>
+      </trans-unit>
+      <trans-unit id="WlnIQ2I" resname="touch.variable.average_burn_duration">
+        <source>touch.variable.average_burn_duration</source>
+        <target>Durée moyenne de combustion</target>
+      </trans-unit>
+      <trans-unit id="yugx95B" resname="touch.variable.silo">
+        <source>touch.variable.silo</source>
+        <target>Silo (calculé)</target>
+      </trans-unit>
+      <trans-unit id="X_w7U0W" resname="touch.variable.outdoor_temperature">
+        <source>touch.variable.outdoor_temperature</source>
+        <target>Température extérieure</target>
+      </trans-unit>
+      <trans-unit id="oJ7dFlM" resname="touch.variable.stored_faults">
+        <source>touch.variable.stored_faults</source>
+        <target>Défauts en mémoire</target>
+      </trans-unit>
+      <trans-unit id="ozWQALK" resname="touch.variable.measured_flow">
+        <source>touch.variable.measured_flow</source>
+        <target>Départ mesuré</target>
+      </trans-unit>
+      <trans-unit id="ksVUqZx" resname="touch.variable.flow_target">
+        <source>touch.variable.flow_target</source>
+        <target>Consigne de départ</target>
+      </trans-unit>
+      <trans-unit id="ab3TMNa" resname="touch.variable.tank_temperature">
+        <source>touch.variable.tank_temperature</source>
+        <target>Température du ballon</target>
+      </trans-unit>
+      <trans-unit id="Q86fLhH" resname="touch.variable.installation_mode">
+        <source>touch.variable.installation_mode</source>
+        <target>Mode de l'installation</target>
+      </trans-unit>
+      <trans-unit id="tl3K26z" resname="touch.variable.mode">
+        <source>touch.variable.mode</source>
+        <target>Mode</target>
+      </trans-unit>
+      <trans-unit id="91bE0jz" resname="touch.variable.legionella_weekday">
+        <source>touch.variable.legionella_weekday</source>
+        <target>Jour du cycle légionelles</target>
+      </trans-unit>
+      <trans-unit id="2dyT8B7" resname="touch.variable.holiday_program">
+        <source>touch.variable.holiday_program</source>
+        <target>Programme vacances</target>
+      </trans-unit>
+      <trans-unit id="LhNjXD3" resname="touch.variable.active_schedule">
+        <source>touch.variable.active_schedule</source>
+        <target>Programme horaire actif</target>
+      </trans-unit>
+      <trans-unit id="ZSaWUPV" resname="touch.variable.comfort_heating_limit">
+        <source>touch.variable.comfort_heating_limit</source>
+        <target>Limite de chauffe confort</target>
+      </trans-unit>
+      <trans-unit id="j5uowry" resname="touch.variable.reduced_heating_limit">
+        <source>touch.variable.reduced_heating_limit</source>
+        <target>Limite de chauffe réduit</target>
+      </trans-unit>
+      <trans-unit id="MFIZKqB" resname="touch.variable.heating_curve_slope">
+        <source>touch.variable.heating_curve_slope</source>
+        <target>Pente de la courbe de chauffe</target>
+      </trans-unit>
+      <trans-unit id="5NEQEBO" resname="touch.variable.heating_curve_foot">
+        <source>touch.variable.heating_curve_foot</source>
+        <target>Pied de courbe</target>
+      </trans-unit>
+      <trans-unit id="N_VKXxC" resname="touch.variable.comfort_room_temperature">
+        <source>touch.variable.comfort_room_temperature</source>
+        <target>Ambiance confort</target>
+      </trans-unit>
+      <trans-unit id="oUgwFH9" resname="touch.variable.reduced_room_temperature">
+        <source>touch.variable.reduced_room_temperature</source>
+        <target>Ambiance réduit</target>
+      </trans-unit>
+      <trans-unit id="HEWcPc6" resname="touch.variable.holiday_room_temperature">
+        <source>touch.variable.holiday_room_temperature</source>
+        <target>Ambiance vacances</target>
+      </trans-unit>
+      <trans-unit id="R2.igrC" resname="touch.variable.minimum_flow">
+        <source>touch.variable.minimum_flow</source>
+        <target>Départ minimum</target>
+      </trans-unit>
+      <trans-unit id="bLtmaew" resname="touch.variable.maximum_flow">
+        <source>touch.variable.maximum_flow</source>
+        <target>Départ maximum</target>
+      </trans-unit>
+      <trans-unit id="mM8J2e7" resname="touch.variable.boost">
+        <source>touch.variable.boost</source>
+        <target>Surélévation</target>
+      </trans-unit>
+      <trans-unit id="8pzEbNk" resname="touch.variable.comfort_temperature">
+        <source>touch.variable.comfort_temperature</source>
+        <target>Température confort</target>
+      </trans-unit>
+      <trans-unit id="RDUolNC" resname="touch.variable.reduced_temperature">
+        <source>touch.variable.reduced_temperature</source>
+        <target>Température réduit</target>
+      </trans-unit>
+      <trans-unit id="7Hdm06O" resname="touch.variable.hysteresis">
+        <source>touch.variable.hysteresis</source>
+        <target>Hystérésis</target>
+      </trans-unit>
+      <trans-unit id="t09lQt7" resname="touch.variable.target">
+        <source>touch.variable.target</source>
+        <target>Consigne</target>
+      </trans-unit>
+      <trans-unit id="zj5QTtE" resname="touch.variable.shutdown_temperature">
+        <source>touch.variable.shutdown_temperature</source>
+        <target>Température d'arrêt</target>
+      </trans-unit>
+      <trans-unit id="yJdSimW" resname="touch.variable.minimum_run_duration">
+        <source>touch.variable.minimum_run_duration</source>
+        <target>Durée minimale de marche</target>
+      </trans-unit>
+      <trans-unit id="tqnKXyG" resname="touch.variable.minimum_stop_duration">
+        <source>touch.variable.minimum_stop_duration</source>
+        <target>Durée minimale d'arrêt</target>
+      </trans-unit>
+      <trans-unit id="ieJv1y9" resname="touch.variable.fuel_correction">
+        <source>touch.variable.fuel_correction</source>
+        <target>Correction combustible</target>
+      </trans-unit>
+      <trans-unit id="arsF8ru" resname="touch.variable.minimum_temperature">
+        <source>touch.variable.minimum_temperature</source>
+        <target>Température minimale</target>
+      </trans-unit>
+      <trans-unit id=".ZJDNP5" resname="touch.variable.pump_release">
+        <source>touch.variable.pump_release</source>
+        <target>Libération des pompes</target>
+      </trans-unit>
+      <trans-unit id="Qncf7jW" resname="touch.component.boiler">
+        <source>touch.component.boiler</source>
+        <target>Chaudière</target>
+      </trans-unit>
+      <trans-unit id="RKQinpz" resname="touch.component.first_heating_circuit">
+        <source>touch.component.first_heating_circuit</source>
+        <target>Chauffage 1</target>
+      </trans-unit>
+      <trans-unit id="gOllxmv" resname="touch.component.second_heating_circuit">
+        <source>touch.component.second_heating_circuit</source>
+        <target>Chauffage 2</target>
+      </trans-unit>
+      <trans-unit id="MwzADNy" resname="touch.component.hot_water">
+        <source>touch.component.hot_water</source>
+        <target>ECS</target>
+      </trans-unit>
+      <trans-unit id="fL5RIop" resname="home_assistant.entity.state">
+        <source>home_assistant.entity.state</source>
+        <target>État</target>
+      </trans-unit>
+      <trans-unit id="9FT6A8j" resname="home_assistant.entity.boiler_temperature">
+        <source>home_assistant.entity.boiler_temperature</source>
+        <target>Température chaudière</target>
+      </trans-unit>
+      <trans-unit id="FnSQAn5" resname="home_assistant.entity.flame_temperature">
+        <source>home_assistant.entity.flame_temperature</source>
+        <target>Température de flamme</target>
+      </trans-unit>
+      <trans-unit id="o5o5TWK" resname="home_assistant.entity.outdoor_temperature">
+        <source>home_assistant.entity.outdoor_temperature</source>
+        <target>Température extérieure (sonde)</target>
+      </trans-unit>
+      <trans-unit id="V_cev3." resname="home_assistant.entity.radiator_flow">
+        <source>home_assistant.entity.radiator_flow</source>
+        <target>Départ circuit 1</target>
+      </trans-unit>
+      <trans-unit id="yqOsXIi" resname="home_assistant.entity.radiator_flow_setpoint">
+        <source>home_assistant.entity.radiator_flow_setpoint</source>
+        <target>Consigne de départ circuit 1</target>
+      </trans-unit>
+      <trans-unit id="wM6MYcW" resname="home_assistant.entity.floor_flow">
+        <source>home_assistant.entity.floor_flow</source>
+        <target>Départ circuit 2</target>
+      </trans-unit>
+      <trans-unit id="puep1dN" resname="home_assistant.entity.floor_flow_setpoint">
+        <source>home_assistant.entity.floor_flow_setpoint</source>
+        <target>Consigne de départ circuit 2</target>
+      </trans-unit>
+      <trans-unit id="0sePuDd" resname="home_assistant.entity.dhw_temperature">
+        <source>home_assistant.entity.dhw_temperature</source>
+        <target>Température du ballon</target>
+      </trans-unit>
+      <trans-unit id="iG1U3uM" resname="home_assistant.entity.starts">
+        <source>home_assistant.entity.starts</source>
+        <target>Démarrages du brûleur</target>
+      </trans-unit>
+      <trans-unit id="X_Yw3hG" resname="home_assistant.entity.ignitions">
+        <source>home_assistant.entity.ignitions</source>
+        <target>Allumages</target>
+      </trans-unit>
+      <trans-unit id="f.RNaXW" resname="home_assistant.entity.faults">
+        <source>home_assistant.entity.faults</source>
+        <target>Défauts en mémoire</target>
+      </trans-unit>
+      <trans-unit id="JFI.LFY" resname="home_assistant.entity.fault">
+        <source>home_assistant.entity.fault</source>
+        <target>Défaut</target>
+      </trans-unit>
+      <trans-unit id="lWeYwEu" resname="home_assistant.entity.clock_offset">
+        <source>home_assistant.entity.clock_offset</source>
+        <target>Écart de l'horloge</target>
+      </trans-unit>
+      <trans-unit id="pR_ITgR" resname="home_assistant.entity.clock_drifted">
+        <source>home_assistant.entity.clock_drifted</source>
+        <target>Horloge déréglée</target>
+      </trans-unit>
+      <trans-unit id="NuUEZlB" resname="home_assistant.entity.reachable">
+        <source>home_assistant.entity.reachable</source>
+        <target>Lecture de la chaudière</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

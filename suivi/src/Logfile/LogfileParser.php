@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Logfile;
 
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use App\Touch\BoilerTimezone;
 
 final readonly class LogfileParser
 {
@@ -41,8 +41,7 @@ final readonly class LogfileParser
     ];
 
     public function __construct(
-        #[Autowire(env: 'TOUCH_TIMEZONE')]
-        private string $timezone,
+        private BoilerTimezone $timezone,
     ) {
     }
 
@@ -55,7 +54,6 @@ final readonly class LogfileParser
         $header = null;
         $measurements = [];
         $previous = null;
-        $timezone = new \DateTimeZone($this->timezone);
 
         foreach ($rows as $text) {
             if ('' === trim($text)) {
@@ -70,7 +68,7 @@ final readonly class LogfileParser
                 continue;
             }
 
-            $local = \DateTimeImmutable::createFromFormat('!d.m.Y H:i:s', ($cells[$header['Datum']] ?? '').' '.($cells[$header['Zeit']] ?? ''), $timezone);
+            $local = \DateTimeImmutable::createFromFormat('!d.m.Y H:i:s', ($cells[$header['Datum']] ?? '').' '.($cells[$header['Zeit']] ?? ''), $this->timezone);
             $status = $cells[$header['PE1 Status']] ?? '';
             if (false === $local || !is_numeric($status)) {
                 continue;

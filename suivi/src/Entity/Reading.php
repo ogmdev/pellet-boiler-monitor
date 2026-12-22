@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use App\Repository\ReadingRepository;
+use App\Touch\ReadValue;
 use App\Touch\TouchVariable;
-use App\Touch\TouchVariables;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -20,14 +20,20 @@ class Reading
     private ?int $id = null;
 
     /**
-     * @param array<string, array{label: string, value: float|string|null, display: string}> $variables
+     * @var array<string, array{value: float|string|null, unit: string, decimals: int}>
+     */
+    #[ORM\Column(type: Types::JSON)]
+    private array $variables;
+
+    /**
+     * @param array<string, ReadValue> $variables
      */
     public function __construct(
         #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
         private \DateTimeImmutable $recordedAt,
-        #[ORM\Column(type: Types::JSON)]
-        private array $variables,
+        array $variables,
     ) {
+        $this->variables = array_map(static fn (ReadValue $variable): array => (array) $variable, $variables);
     }
 
     /**
@@ -35,16 +41,7 @@ class Reading
      */
     public static function fromVariables(\DateTimeImmutable $recordedAt, array $variables): self
     {
-        $values = [];
-        foreach ($variables as $name => $variable) {
-            $values[$name] = [
-                'label' => TouchVariables::label($name, $variable->label),
-                'value' => $variable->value(),
-                'display' => $variable->display() ?? '',
-            ];
-        }
-
-        return new self($recordedAt, $values);
+        return new self($recordedAt, array_map(static fn (TouchVariable $variable): ReadValue => $variable->readValue(), $variables));
     }
 
     public function getId(): ?int
@@ -58,11 +55,18 @@ class Reading
     }
 
     /**
-     * @return array<string, array{label: string, value: float|string|null, display: string}>
+     * @return array<string, ReadValue>
      */
     public function getVariables(): array
     {
-        return $this->variables;
+        return array_map(static fn (array $variable): ReadValue => new ReadValue(...$variable), $this->variables);
+    }
+
+    public function variable(string $name): ?ReadValue
+    {
+        $variable = $this->variables[$name] ?? null;
+
+        return null === $variable ? null : new ReadValue(...$variable);
     }
 
     public function value(string $variable): float|string|null
@@ -72,6 +76,6 @@ class Reading
 
     public function display(string $variable): ?string
     {
-        return $this->variables[$variable]['display'] ?? null;
+        return $this->variable($variable)?->display();
     }
 }

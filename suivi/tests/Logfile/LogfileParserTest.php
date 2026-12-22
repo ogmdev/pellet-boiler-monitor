@@ -7,6 +7,7 @@ namespace App\Tests\Logfile;
 use App\Logfile\LogfileParser;
 use App\Logfile\UnreadableLogfileException;
 use App\Tests\TestFixtures;
+use App\Touch\BoilerTimezone;
 use PHPUnit\Framework\TestCase;
 
 final class LogfileParserTest extends TestCase
@@ -15,7 +16,7 @@ final class LogfileParserTest extends TestCase
 
     public function testReadsTheMeasurementsOfALatin1Logfile(): void
     {
-        $measurements = new LogfileParser('Europe/Paris')->parse(self::logfile([['26.10.2026 07:02:38', 4, 72.2]]));
+        $measurements = new LogfileParser(new BoilerTimezone('Europe/Paris'))->parse(self::logfile([['26.10.2026 07:02:38', 4, 72.2]]));
 
         self::assertCount(1, $measurements);
         self::assertEquals(new \DateTimeImmutable('2026-10-26 06:02:38', new \DateTimeZone('UTC')), $measurements[0]['recorded_at']);
@@ -30,7 +31,7 @@ final class LogfileParserTest extends TestCase
 
     public function testTellsApartBothPassesOfTheRepeatedHourAtTheClockChange(): void
     {
-        $measurements = new LogfileParser('Europe/Paris')->parse(self::logfile([
+        $measurements = new LogfileParser(new BoilerTimezone('Europe/Paris'))->parse(self::logfile([
             ['25.10.2026 02:59:38', 99],
             ['25.10.2026 02:00:38', 99],
             ['25.10.2026 02:01:38', 99],
@@ -45,7 +46,7 @@ final class LogfileParserTest extends TestCase
 
     public function testDropsRowsFromAClockThatRanAheadWhenTheTimeGoesBack(): void
     {
-        $measurements = new LogfileParser('Europe/Paris')->parse(self::logfile([
+        $measurements = new LogfileParser(new BoilerTimezone('Europe/Paris'))->parse(self::logfile([
             ['29.10.2026 21:19:38', 99],
             ['29.10.2026 21:20:38', 99],
             ['29.10.2026 23:22:00', 99],
@@ -64,7 +65,7 @@ final class LogfileParserTest extends TestCase
 
     public function testDropsRowsDatedBeforeTheLogfileDay(): void
     {
-        $measurements = new LogfileParser('Europe/Paris')->parse(self::logfile([
+        $measurements = new LogfileParser(new BoilerTimezone('Europe/Paris'))->parse(self::logfile([
             ['13.11.2026 00:03:25', 99],
             ['13.11.2026 00:04:25', 99],
             ['12.11.2026 00:09:00', 99],
@@ -84,6 +85,6 @@ final class LogfileParserTest extends TestCase
     {
         $this->expectException(UnreadableLogfileException::class);
 
-        new LogfileParser('Europe/Paris')->parse("a;b;c\r\n1;2;3\r\n");
+        new LogfileParser(new BoilerTimezone('Europe/Paris'))->parse("a;b;c\r\n1;2;3\r\n");
     }
 }

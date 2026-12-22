@@ -7,8 +7,9 @@ namespace App\Monitoring;
 use App\Entity\Reading;
 use App\Repository\MeasurementRepository;
 use App\Repository\ReadingRepository;
+use App\Touch\BoilerTimezone;
 use App\Touch\TouchVariables;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final readonly class BoilerClock
 {
@@ -17,8 +18,8 @@ final readonly class BoilerClock
     public function __construct(
         private MeasurementRepository $measurements,
         private ReadingRepository $readings,
-        #[Autowire(env: 'TOUCH_TIMEZONE')]
-        private string $timezone,
+        private BoilerTimezone $timezone,
+        private TranslatorInterface $translator,
     ) {
     }
 
@@ -42,7 +43,7 @@ final readonly class BoilerClock
         }
         $instant = $reading->getRecordedAt();
 
-        return (int) round($instant->getTimestamp() + new \DateTimeZone($this->timezone)->getOffset($instant) - $time);
+        return (int) round($instant->getTimestamp() + $this->timezone->getOffset($instant) - $time);
     }
 
     public static function isDrifted(int $seconds): bool
@@ -50,11 +51,13 @@ final readonly class BoilerClock
         return abs($seconds) >= self::CONTROLLER_THRESHOLD_SECONDS;
     }
 
-    public static function describe(int $seconds): string
+    public function describe(int $seconds): string
     {
-        $direction = $seconds >= 0 ? 'retard' : 'avance';
         $duration = abs($seconds);
+        if ($duration < 120) {
+            return $seconds >= 0 ? $this->translator->trans('clock.late_seconds', ['seconds' => $duration]) : $this->translator->trans('clock.early_seconds', ['seconds' => $duration]);
+        }
 
-        return $duration < 120 ? \sprintf('%s de %d s', $direction, $duration) : \sprintf('%s de %d min', $direction, intdiv($duration, 60));
+        return $seconds >= 0 ? $this->translator->trans('clock.late_minutes', ['minutes' => intdiv($duration, 60)]) : $this->translator->trans('clock.early_minutes', ['minutes' => intdiv($duration, 60)]);
     }
 }

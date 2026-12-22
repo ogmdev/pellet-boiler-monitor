@@ -14,7 +14,6 @@ final readonly class PelletStock
     public const int RATE_DAYS = 14;
     public const int MINIMUM_RATE_DAYS = 3;
     public const int MAX_DAYS_WITHOUT_MEASUREMENT = 7;
-    public const int DELIVERY_LEAD_DAYS = 21;
 
     private function __construct(
         public float $gramsPerAugerSecond,
@@ -28,6 +27,7 @@ final readonly class PelletStock
         public ?float $annualRateKgPerDay,
         public ?\DateTimeImmutable $emptyAround,
         public ?\DateTimeImmutable $orderBefore,
+        public int $deliveryLeadDays,
     ) {
     }
 
@@ -36,7 +36,7 @@ final readonly class PelletStock
      * @param list<SiloCheck> $siloChecks
      * @param list<Day>       $days
      */
-    public static function from(array $deliveries, array $siloChecks, array $days, \DateTimeImmutable $today, ?float $annualRateKgPerDay, float $gramsPerAugerSecond): ?self
+    public static function from(array $deliveries, array $siloChecks, array $days, \DateTimeImmutable $today, ?float $annualRateKgPerDay, float $gramsPerAugerSecond, int $deliveryLeadDays): ?self
     {
         if ($gramsPerAugerSecond <= 0.0) {
             throw new \InvalidArgumentException(\sprintf('PELLET_GRAMS_PER_AUGER_SECOND doit être positif, %s reçu.', $gramsPerAugerSecond));
@@ -55,10 +55,7 @@ final readonly class PelletStock
             }
         }
 
-        $byDate = [];
-        foreach ($days as $day) {
-            $byDate[$day->getDate()->format('Y-m-d')] = $day;
-        }
+        $byDate = Day::indexedByDate($days);
         $rate = self::rate($days, $gramsPerAugerSecond);
         $burned = 0.0;
         $withoutMeasurement = 0;
@@ -84,7 +81,7 @@ final readonly class PelletStock
         $projection = max($rate ?? 0.0, $annualRateKgPerDay ?? 0.0);
         $emptyAround = $projection <= 0.0 ? null : $today->modify(\sprintf('+%d days', (int) floor(max(0.0, $remainingKg + $delivered - (1 + self::UNCERTAINTY) * $burned) / $projection)));
 
-        return new self($gramsPerAugerSecond, $date, $fromSiloCheck, $remainingKg, $delivered, $burned, $withoutMeasurement, $rate, $annualRateKgPerDay, $emptyAround, $emptyAround?->modify(\sprintf('-%d days', self::DELIVERY_LEAD_DAYS)));
+        return new self($gramsPerAugerSecond, $date, $fromSiloCheck, $remainingKg, $delivered, $burned, $withoutMeasurement, $rate, $annualRateKgPerDay, $emptyAround, $emptyAround?->modify(\sprintf('-%d days', $deliveryLeadDays)), $deliveryLeadDays);
     }
 
     /**

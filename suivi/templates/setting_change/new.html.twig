@@ -1,13 +1,13 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Nouveau réglage{% endblock %}
+{% block title %}{{ 'setting_change.new.title'|trans }}{% endblock %}
 
 {% block body %}
-    <h1>Nouveau réglage</h1>
-    <p class="subtitle">Pour un changement que la collecte ne voit pas : intervention du technicien, matériel, granulés, ramonage…</p>
+    <h1>{{ 'setting_change.new.title'|trans }}</h1>
+    <p class="subtitle">{{ 'setting_change.new.subtitle'|trans }}</p>
     {{ include('security/_admin_required.html.twig') }}
     {{ form_start(form) }}
         {{ form_widget(form) }}
-        <button class="button" type="submit">Enregistrer</button>
+        <button class="button" type="submit">{{ 'action.save'|trans }}</button>
     {{ form_end(form) }}
 {% endblock %}

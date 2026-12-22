@@ -11,37 +11,6 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity(repositoryClass: MeasurementRepository::class, readOnly: true)]
 class Measurement
 {
-    public const array COLUMNS = [
-        'recorded_at',
-        'status',
-        'outdoor_temperature',
-        'boiler_temperature',
-        'boiler_setpoint',
-        'burner_demand',
-        'flame_temperature',
-        'flame_setpoint',
-        'flow1',
-        'flow_setpoint1',
-        'room_setpoint1',
-        'pump1',
-        'flow2',
-        'flow_setpoint2',
-        'room_setpoint2',
-        'pump2',
-        'dhw',
-        'dhw_setpoint',
-        'dhw_pump',
-        'charge_pump',
-        'auger',
-        'auger_pause',
-        'fan',
-        'extractor',
-        'draught',
-        'draught_setpoint',
-        'suction',
-        'igniter',
-    ];
-
     #[ORM\Id]
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private \DateTimeImmutable $recordedAt;
@@ -126,14 +95,4 @@ class Measurement
 
     #[ORM\Column]
     private bool $igniter = false;
-
-    public function getRecordedAt(): \DateTimeImmutable
-    {
-        return $this->recordedAt;
-    }
-
-    public function getStatus(): int
-    {
-        return $this->status;
-    }
 }

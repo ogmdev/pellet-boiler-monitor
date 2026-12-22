@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Tests\Monitoring;
 
+use App\Analysis\DailySchedule;
 use App\Analysis\Minute;
+use App\Analysis\Slot;
 use App\Monitoring\LegionellaRise;
 use App\Tests\TestFixtures;
 use PHPUnit\Framework\TestCase;
@@ -16,9 +18,9 @@ final class LegionellaRiseTest extends TestCase
     public function testAnUnfinishedRiseTellsTheMissingTime(): void
     {
         $day = self::completeDay('2026-11-01', 12, 1000.0, 5000.0, 200.0);
-        $day->updateDetails([], ['dhw' => ['low' => 10.0, 'slots' => [['start' => '03:30', 'end' => '06:30', 'setpoint' => 65.0]]]], []);
+        $day->updateDetails([], ['dhw' => new DailySchedule(10.0, [new Slot('03:30', '06:30', 65.0)])], []);
 
-        $rise = LegionellaRise::from($day, $this->ramp('2026-11-01 05:00', 58.8, 36), new \DateTimeZone('Europe/Paris'));
+        $rise = LegionellaRise::from($day, $this->ramp('2026-11-01 05:00', 58.8, 36), new \DateTimeZone('Europe/Paris'), 65.0);
 
         self::assertNotNull($rise);
         self::assertSame(62.4, $rise->maximum);
@@ -33,14 +35,27 @@ final class LegionellaRiseTest extends TestCase
     public function testASlotEndingAtMidnightKeepsItsMargin(): void
     {
         $day = self::completeDay('2026-11-01', 12, 1000.0, 5000.0, 200.0);
-        $day->updateDetails([], ['dhw' => ['low' => 10.0, 'slots' => [['start' => '22:00', 'end' => '00:00', 'setpoint' => 65.0]]]], []);
+        $day->updateDetails([], ['dhw' => new DailySchedule(10.0, [new Slot('22:00', '00:00', 65.0)])], []);
 
-        $rise = LegionellaRise::from($day, $this->ramp('2026-11-01 22:00', 63.0, 30), new \DateTimeZone('Europe/Paris'));
+        $rise = LegionellaRise::from($day, $this->ramp('2026-11-01 22:00', 63.0, 30), new \DateTimeZone('Europe/Paris'), 64.0);
 
         self::assertNotNull($rise);
-        self::assertSame('23:20', $rise->reachedAt);
-        self::assertSame(40, $rise->marginMinutes);
+        self::assertSame('23:10', $rise->reachedAt);
+        self::assertSame(50, $rise->marginMinutes);
         self::assertSame(31, $rise->minutesAboveThreshold);
+    }
+
+    public function testATargetUnderSixtyDegreesStillDetectsTheRise(): void
+    {
+        $day = self::completeDay('2026-11-01', 12, 1000.0, 5000.0, 200.0);
+        $day->updateDetails([], ['dhw' => new DailySchedule(10.0, [new Slot('03:30', '06:30', 58.0)])], []);
+
+        $rise = LegionellaRise::from($day, $this->ramp('2026-11-01 05:00', 55.0, 40), new \DateTimeZone('Europe/Paris'), 58.0);
+
+        self::assertNotNull($rise);
+        self::assertSame(59.0, $rise->maximum);
+        self::assertSame('06:30', $rise->reachedAt);
+        self::assertSame(0, $rise->minutesAboveThreshold);
     }
 
     /**

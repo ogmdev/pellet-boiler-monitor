@@ -5,12 +5,11 @@ declare(strict_types=1);
 namespace App\Tests\HomeAutomation;
 
 use App\HomeAutomation\HomeAssistantBoiler;
-use App\Message\PublishState;
+use App\Scheduler\Task\PublishState;
 use App\Tests\ServiceAccess;
 use App\Tests\Touch\SimulatedBoiler;
 use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
-use Symfony\Component\Messenger\MessageBusInterface;
 
 final class PublishStateTest extends KernelTestCase
 {
@@ -30,12 +29,12 @@ final class PublishStateTest extends KernelTestCase
 
     public function testPublishesTheDiscoveryAndTheStateReadOnTheBoiler(): void
     {
-        self::service(MessageBusInterface::class)->dispatch(new PublishState());
+        self::service(PublishState::class)();
 
         self::assertCount(1, $this->publisher->publications);
         $messages = $this->publisher->publications[0];
         self::assertSame([HomeAssistantBoiler::DISCOVERY_TOPIC, HomeAssistantBoiler::STATE_TOPIC], array_keys($messages));
-        self::assertSame(HomeAssistantBoiler::discovery(), $this->publisher->message(0, HomeAssistantBoiler::DISCOVERY_TOPIC));
+        self::assertSame(self::service(HomeAssistantBoiler::class)->discovery(), $this->publisher->message(0, HomeAssistantBoiler::DISCOVERY_TOPIC));
         $state = $this->publisher->message(0, HomeAssistantBoiler::STATE_TOPIC);
         self::assertSame('ON', $state['reachable']);
         self::assertSame('Arrêt', $state['state']);
@@ -49,10 +48,10 @@ final class PublishStateTest extends KernelTestCase
 
     public function testRereadsTheBoilerOnEveryPublication(): void
     {
-        $bus = self::service(MessageBusInterface::class);
-        $bus->dispatch(new PublishState());
+        $publishState = self::service(PublishState::class);
+        $publishState();
         $this->boiler->variables['CAPPL:FA[0].L_kesseltemperatur'][0] = '800';
-        $bus->dispatch(new PublishState());
+        $publishState();
 
         $state = $this->publisher->message(1, HomeAssistantBoiler::STATE_TOPIC);
         self::assertSame(80, $state['boiler_temperature']);
@@ -62,7 +61,7 @@ final class PublishStateTest extends KernelTestCase
     {
         $this->boiler->rawResponse = 'pas du JSON';
 
-        self::service(MessageBusInterface::class)->dispatch(new PublishState());
+        self::service(PublishState::class)();
 
         $state = $this->publisher->message(0, HomeAssistantBoiler::STATE_TOPIC);
         self::assertSame('OFF', $state['reachable']);
@@ -73,7 +72,7 @@ final class PublishStateTest extends KernelTestCase
     {
         $this->publisher->enabled = false;
 
-        self::service(MessageBusInterface::class)->dispatch(new PublishState());
+        self::service(PublishState::class)();
 
         self::assertSame([], $this->publisher->publications);
         self::assertSame(0, $this->boiler->connections);

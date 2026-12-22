@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use App\Analysis\DhwChargeRelation;
 use App\Analysis\Phase;
 use App\Repository\DhwChargeRepository;
 use Doctrine\DBAL\Types\Types;
@@ -97,12 +98,12 @@ class DhwCharge
         return $this->starts;
     }
 
-    public function getRelation(): string
+    public function getRelation(): DhwChargeRelation
     {
         return match (true) {
-            $this->starts > 0 => 'Démarrage provoqué',
-            $this->getStartPhase()->isRunning() => 'Pendant un cycle',
-            default => 'Sans brûleur',
+            $this->starts > 0 => DhwChargeRelation::StartCaused,
+            $this->getStartPhase()->isRunning() => DhwChargeRelation::DuringCycle,
+            default => DhwChargeRelation::WithoutBurner,
         };
     }
 }

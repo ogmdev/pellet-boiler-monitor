@@ -6,9 +6,12 @@ namespace App\HomeAutomation;
 
 use App\Entity\Reading;
 use App\Monitoring\BoilerClock;
+use App\Touch\TouchComponent;
+use App\Touch\TouchLabels;
 use App\Touch\TouchVariables;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
-final class HomeAssistantBoiler
+final readonly class HomeAssistantBoiler
 {
     public const string IDENTIFIER = 'okofen_boiler';
     public const string DISCOVERY_TOPIC = 'homeassistant/device/'.self::IDENTIFIER.'/config';
@@ -16,9 +19,9 @@ final class HomeAssistantBoiler
     public const string SETTINGS_TOPIC = 'heating/settings';
     public const int SECONDS_BEFORE_EXPIRY = 300;
     public const int SETTINGS_SECONDS_BEFORE_EXPIRY = 10800;
+    public const int JSON_FLAGS = \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES;
 
     private const string SETTING_PREFIX = 'setting_';
-    private const string BOILER_COMPONENT = 'Chaudière · ';
 
     private const array TEMPERATURES = [
         'heizgrenze_heizen',
@@ -41,60 +44,66 @@ final class HomeAssistantBoiler
 
     private const array DURATIONS = ['pe_kesselmindestlaufzeit', 'pe_minimum_stillstandszeit'];
 
+    public function __construct(
+        private TouchLabels $labels,
+        private TranslatorInterface $translator,
+    ) {
+    }
+
     /**
      * @return list<HomeAssistantEntity>
      */
-    public static function entities(): array
+    public function entities(): array
     {
         return [
-            new HomeAssistantEntity('state', 'État', variable: TouchVariables::BOILER_STATE),
-            self::temperature('boiler_temperature', 'Température chaudière', TouchVariables::BOILER_TEMPERATURE),
-            self::temperature('flame_temperature', 'Température de flamme', 'CAPPL:FA[0].L_feuerraumtemperatur'),
-            self::temperature('outdoor_temperature', 'Température extérieure (sonde)', TouchVariables::OUTDOOR_TEMPERATURE),
-            self::temperature('radiator_flow', 'Départ circuit 1', 'CAPPL:LOCAL.L_hk[0].vorlauftemp_ist'),
-            self::temperature('radiator_flow_setpoint', 'Consigne de départ circuit 1', 'CAPPL:LOCAL.L_hk[0].vorlauftemp_soll'),
-            self::temperature('floor_flow', 'Départ circuit 2', 'CAPPL:LOCAL.L_hk[1].vorlauftemp_ist'),
-            self::temperature('floor_flow_setpoint', 'Consigne de départ circuit 2', 'CAPPL:LOCAL.L_hk[1].vorlauftemp_soll'),
-            self::temperature('dhw_temperature', 'Température du ballon', 'CAPPL:LOCAL.L_ww[0].einschaltfuehler_ist'),
-            new HomeAssistantEntity('starts', 'Démarrages du brûleur', variable: TouchVariables::STARTS, stateClass: 'total_increasing', integer: true),
-            new HomeAssistantEntity('ignitions', 'Allumages', variable: TouchVariables::IGNITIONS, stateClass: 'total_increasing', integer: true),
-            new HomeAssistantEntity('faults', 'Défauts en mémoire', variable: TouchVariables::FAULTS, stateClass: 'measurement', diagnostic: true, integer: true),
-            new HomeAssistantEntity('fault', 'Défaut', 'binary_sensor', deviceClass: 'problem'),
-            new HomeAssistantEntity('clock_offset', 'Écart de l\'horloge', deviceClass: 'duration', stateClass: 'measurement', unit: 's', diagnostic: true),
-            new HomeAssistantEntity('clock_drifted', 'Horloge déréglée', 'binary_sensor', deviceClass: 'problem', diagnostic: true),
-            new HomeAssistantEntity('reachable', 'Lecture de la chaudière', 'binary_sensor', deviceClass: 'connectivity', diagnostic: true),
+            new HomeAssistantEntity('state', $this->translator->trans('home_assistant.entity.state'), variable: TouchVariables::BOILER_STATE),
+            self::temperature('boiler_temperature', $this->translator->trans('home_assistant.entity.boiler_temperature'), TouchVariables::BOILER_TEMPERATURE),
+            self::temperature('flame_temperature', $this->translator->trans('home_assistant.entity.flame_temperature'), 'CAPPL:FA[0].L_feuerraumtemperatur'),
+            self::temperature('outdoor_temperature', $this->translator->trans('home_assistant.entity.outdoor_temperature'), TouchVariables::OUTDOOR_TEMPERATURE),
+            self::temperature('radiator_flow', $this->translator->trans('home_assistant.entity.radiator_flow'), 'CAPPL:LOCAL.L_hk[0].vorlauftemp_ist'),
+            self::temperature('radiator_flow_setpoint', $this->translator->trans('home_assistant.entity.radiator_flow_setpoint'), 'CAPPL:LOCAL.L_hk[0].vorlauftemp_soll'),
+            self::temperature('floor_flow', $this->translator->trans('home_assistant.entity.floor_flow'), 'CAPPL:LOCAL.L_hk[1].vorlauftemp_ist'),
+            self::temperature('floor_flow_setpoint', $this->translator->trans('home_assistant.entity.floor_flow_setpoint'), 'CAPPL:LOCAL.L_hk[1].vorlauftemp_soll'),
+            self::temperature('dhw_temperature', $this->translator->trans('home_assistant.entity.dhw_temperature'), 'CAPPL:LOCAL.L_ww[0].einschaltfuehler_ist'),
+            new HomeAssistantEntity('starts', $this->translator->trans('home_assistant.entity.starts'), variable: TouchVariables::STARTS, stateClass: 'total_increasing', integer: true),
+            new HomeAssistantEntity('ignitions', $this->translator->trans('home_assistant.entity.ignitions'), variable: TouchVariables::IGNITIONS, stateClass: 'total_increasing', integer: true),
+            new HomeAssistantEntity('faults', $this->translator->trans('home_assistant.entity.faults'), variable: TouchVariables::FAULTS, stateClass: 'measurement', diagnostic: true, integer: true),
+            new HomeAssistantEntity('fault', $this->translator->trans('home_assistant.entity.fault'), 'binary_sensor', deviceClass: 'problem'),
+            new HomeAssistantEntity('clock_offset', $this->translator->trans('home_assistant.entity.clock_offset'), deviceClass: 'duration', stateClass: 'measurement', unit: 's', diagnostic: true),
+            new HomeAssistantEntity('clock_drifted', $this->translator->trans('home_assistant.entity.clock_drifted'), 'binary_sensor', deviceClass: 'problem', diagnostic: true),
+            new HomeAssistantEntity('reachable', $this->translator->trans('home_assistant.entity.reachable'), 'binary_sensor', deviceClass: 'connectivity', diagnostic: true),
         ];
     }
 
     /**
      * @return list<HomeAssistantEntity>
      */
-    public static function settings(): array
+    public function settings(): array
     {
-        return array_map(self::setting(...), TouchVariables::SETTINGS);
+        return array_map($this->setting(...), TouchVariables::SETTINGS);
     }
 
     /**
      * @return array{dev: array{ids: list<string>, name: string, mf: string, mdl: string}, o: array{name: string}, cmps: array<string, array<string, string|int>>, state_topic: string, qos: int}
      */
-    public static function discovery(): array
+    public function discovery(): array
     {
         $components = [];
-        foreach (self::entities() as $entity) {
+        foreach ($this->entities() as $entity) {
             $components[$entity->key] = $entity->configuration(self::SECONDS_BEFORE_EXPIRY);
         }
-        foreach (self::settings() as $entity) {
+        foreach ($this->settings() as $entity) {
             $components[$entity->key] = $entity->configuration(self::SETTINGS_SECONDS_BEFORE_EXPIRY, self::SETTINGS_TOPIC);
         }
 
         return [
             'dev' => [
                 'ids' => [self::IDENTIFIER],
-                'name' => 'Chaudière',
+                'name' => TouchComponent::Boiler->trans($this->translator),
                 'mf' => 'ÖkoFEN',
                 'mdl' => 'Pellematic',
             ],
-            'o' => ['name' => 'suivi'],
+            'o' => ['name' => 'pellet-boiler-monitor'],
             'cmps' => $components,
             'state_topic' => self::STATE_TOPIC,
             'qos' => 0,
@@ -104,13 +113,13 @@ final class HomeAssistantBoiler
     /**
      * @return array<string, string|int|float|null>
      */
-    public static function state(?Reading $reading, ?int $clockOffset, \DateTimeImmutable $instant): array
+    public function state(?Reading $reading, ?int $clockOffset, \DateTimeImmutable $instant): array
     {
         $state = [
             'recorded_at' => ($reading?->getRecordedAt() ?? $instant)->format(\DATE_ATOM),
             'reachable' => self::binary($reading instanceof Reading),
         ];
-        foreach (self::entities() as $entity) {
+        foreach ($this->entities() as $entity) {
             if (null === $entity->variable) {
                 continue;
             }
@@ -128,23 +137,18 @@ final class HomeAssistantBoiler
     /**
      * @return array<string, string|float|null>
      */
-    public static function settingsState(Reading $reading): array
+    public function settingsState(Reading $reading): array
     {
         $state = ['recorded_at' => $reading->getRecordedAt()->format(\DATE_ATOM)];
-        foreach (self::settings() as $entity) {
-            $state[$entity->key] = null === $entity->variable ? null : $reading->value($entity->variable);
+        foreach (TouchVariables::SETTINGS as $variable) {
+            $state[self::settingKey($variable)] = $reading->value($variable);
         }
 
         return $state;
     }
 
-    private static function setting(string $variable): HomeAssistantEntity
+    private function setting(string $variable): HomeAssistantEntity
     {
-        $key = self::SETTING_PREFIX.trim((string) preg_replace('/[^a-z0-9]+/', '_', strtolower(substr($variable, \strlen('CAPPL:')))), '_');
-        $label = TouchVariables::label($variable, '');
-        if (str_starts_with($label, self::BOILER_COMPONENT)) {
-            $label = substr($label, \strlen(self::BOILER_COMPONENT));
-        }
         [$deviceClass, $unit] = match (true) {
             self::endsWithOneOf($variable, self::TEMPERATURES) => ['temperature', '°C'],
             self::endsWithOneOf($variable, self::DIFFERENTIALS) => [null, 'K'],
@@ -152,7 +156,12 @@ final class HomeAssistantBoiler
             default => [null, null],
         };
 
-        return new HomeAssistantEntity($key, $label, variable: $variable, deviceClass: $deviceClass, unit: $unit, diagnostic: true);
+        return new HomeAssistantEntity(self::settingKey($variable), $this->labels->label($variable, TouchComponent::Boiler), variable: $variable, deviceClass: $deviceClass, unit: $unit, diagnostic: true);
+    }
+
+    private static function settingKey(string $variable): string
+    {
+        return self::SETTING_PREFIX.trim((string) preg_replace('/[^a-z0-9]+/', '_', strtolower(substr($variable, \strlen('CAPPL:')))), '_');
     }
 
     /**

@@ -2,3 +2,13 @@
 messenger:
     transports:
         sync: 'sync://'
+        async:
+            dsn: 'doctrine://default'
+            sign: true
+            retry_strategy:
+                delay: 30000
+
+when@test:
+    messenger:
+        transports:
+            async: 'in-memory://?serialize=true'

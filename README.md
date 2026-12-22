@@ -63,14 +63,18 @@ docker run -d --name suivi --restart unless-stopped --network suivi \
   --env-file suivi.env -v suivi-data:/app/data suivi
 docker run -d --name suivi-worker --restart unless-stopped --network suivi \
   --env-file suivi.env -v suivi-data:/app/data suivi \
-  sh -c 'php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration && exec php bin/console messenger:consume scheduler_default --time-limit=86400'
+  sh -c 'php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration && exec php bin/console messenger:consume scheduler_default async --time-limit=86400'
 ```
 
-The worker applies the database migrations, collects the logs every hour and, with `MQTT_DSN`, publishes to MQTT every minute. The application answers on port 80 of the `suivi` container, under the `/suivi/` path. No port is published: attach your reverse proxy to the `suivi` network and forward `/suivi/` to `http://suivi:80`.
+The worker applies the database migrations, collects the logs every hour and, with `MQTT_DSN`, publishes to MQTT every minute. It must consume both transports: `scheduler_default` triggers the tasks, and `async` runs the hourly collect, which is retried when the boiler does not answer. The application answers on port 80 of the `suivi` container, at `/`. No port is published: attach your reverse proxy to the `suivi` network and forward the requests to `http://suivi:80`.
 
-**Place it behind a reverse proxy** that terminates HTTPS and forwards `/suivi/` unchanged. Do not expose the container, nor the boiler, directly to the internet.
+**Place it behind a reverse proxy** that terminates HTTPS. Do not expose the container, nor the boiler, directly to the internet.
 
-Every page requires a login at `/suivi/login`. Accounts live in the database and are managed from the console, in an interactive terminal; the admin role is required to record deliveries, silo checks and settings. The first command applies the migrations the worker may still be running, so the accounts table exists:
+The application does not know the path it is served under. To serve it under a path such as `/heating/`, the proxy removes that prefix from the request, sends it in the `X-Forwarded-Prefix` header and limits the cookies to that path (with nginx: `proxy_cookie_path / /heating/;`). The application then writes its links, redirects and assets with the prefix. The address of the proxy must be in `TRUSTED_PROXIES`, or the header is ignored.
+
+The proxy must always set `X-Forwarded-Prefix` itself. When it serves the application at `/`, it sends the header empty (with nginx: `proxy_set_header X-Forwarded-Prefix "";`). A proxy that forwards the header as the visitor sent it lets the visitor choose the prefix written in every link of the page.
+
+Every page requires a login at `/login`. Accounts live in the database and are managed from the console, in an interactive terminal; the admin role is required to record deliveries, silo checks and settings. The first command applies the migrations the worker may still be running, so the accounts table exists:
 
 ```bash
 docker exec suivi-worker php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration
@@ -91,7 +95,7 @@ docker compose exec php bin/console doctrine:migrations:migrate --no-interaction
 docker compose exec -it php bin/console app:user:save admin --admin
 ```
 
-The application answers on http://127.0.0.1:8000/suivi/. Compose reads `SUIVI_PORT` from the shell, not from
+The application answers on http://127.0.0.1:8000/. Compose reads `SUIVI_PORT` from the shell, not from
 `.env.local`: `SUIVI_PORT=8080 docker compose up -d` publishes another port. Without a boiler on the network, import
 log files already downloaded with `bin/console app:logfiles:import <file or directory>`.
 

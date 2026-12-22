@@ -1,155 +1,157 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Livraisons{% endblock %}
+{% block title %}{{ 'nav.deliveries'|trans }}{% endblock %}
 
 {% block body %}
-    <h1>Livraisons de granulés</h1>
-    <p class="subtitle">Ce qui entre dans le silo, ce que cela coûte et ce que la chaudière consomme d'une livraison à l'autre.</p>
-    <p><a class="button" href="{{ path('app_delivery_new') }}">Ajouter une livraison</a> <a class="button" href="{{ path('app_silo_check_new') }}">Noter un contrôle du silo</a></p>
+    <h1>{{ 'delivery.index.title'|trans }}</h1>
+    <p class="subtitle">{{ 'delivery.index.subtitle'|trans }}</p>
+    <p><a class="button" href="{{ path('app_delivery_new') }}">{{ 'delivery.index.add'|trans }}</a> <a class="button" href="{{ path('app_silo_check_new') }}">{{ 'delivery.index.add_silo_check'|trans }}</a></p>
 
     {% if deliveries is empty %}
-        <p class="empty">Aucune livraison enregistrée pour l'instant.</p>
+        <p class="empty">{{ 'delivery.index.empty'|trans }}</p>
     {% else %}
         {% set reference = summary.reference %}
-        {% set atMostPrefix = reference and not reference.exact ? 'au plus ' : '' %}
+        {% set atMostPrefix = reference and not reference.exact ? 'delivery.at_most'|trans ~ ' ' : '' %}
         <div class="tiles">
             <div class="tile">
-                <div class="value">{{ (summary.deliveredKg / 1000)|number_format(2, ',', ' ') }} t</div>
-                <div class="label">Livrées depuis le {{ (deliveries|last).date|date('d/m/Y', false) }}, en {{ deliveries|length }} livraison{{ deliveries|length > 1 ? 's' }}</div>
+                <div class="value">{{ (summary.deliveredKg / 1000)|number_format(2) }} t</div>
+                <div class="label">{{ 'delivery.tile.delivered'|trans({date: (deliveries|last).date|date('d/m/Y', false), count: deliveries|length}) }}</div>
             </div>
             <div class="tile">
-                <div class="value">{{ (summary.spendingCents / 100)|number_format(0, ',', ' ') }} €</div>
-                <div class="label">Dépensés, frais compris</div>
+                <div class="value">{{ (summary.spendingCents / 100)|number_format }} €</div>
+                <div class="label">{{ 'delivery.tile.spent'|trans }}</div>
             </div>
             <div class="tile">
-                <div class="value">{{ reference ? atMostPrefix ~ (reference.kgPerYear / 1000)|number_format(2, ',', ' ') ~ ' t/an' : '—' }}</div>
-                <div class="label">Consommation moyenne{{ reference ? ' du ' ~ reference.start|date('d/m/Y', false) ~ ' au ' ~ reference.end|date('d/m/Y', false) }}</div>
+                <div class="value">{{ reference ? atMostPrefix ~ (reference.kgPerYear / 1000)|number_format(2) ~ ' ' ~ 'unit.tonnes_per_year'|trans : '—' }}</div>
+                <div class="label">{{ reference ? 'delivery.tile.consumption_between'|trans({start: reference.start|date('d/m/Y', false), end: reference.end|date('d/m/Y', false)}) : 'delivery.tile.consumption'|trans }}</div>
             </div>
             <div class="tile">
-                <div class="value">{{ reference ? (reference.spendingCentsPerYear / 100)|number_format(0, ',', ' ') ~ ' €/an' : '—' }}</div>
-                <div class="label">Dépense moyenne sur la même période</div>
+                <div class="value">{{ reference ? (reference.spendingCentsPerYear / 100)|number_format ~ ' ' ~ 'unit.euros_per_year'|trans : '—' }}</div>
+                <div class="label">{{ 'delivery.tile.spending'|trans }}</div>
             </div>
             <div class="tile">
-                <div class="value">{{ ((deliveries|first).pricePerTonneCents / 100)|number_format(0, ',', ' ') }} €/t</div>
-                <div class="label">Prix de la dernière livraison, hors frais</div>
+                <div class="value">{{ ((deliveries|first).pricePerTonneCents / 100)|number_format }} €/t</div>
+                <div class="label">{{ 'delivery.tile.last_price'|trans }}</div>
             </div>
         </div>
 
-        <h2>Consommation par période</h2>
+        <h2>{{ 'delivery.periods.title'|trans }}</h2>
         {% if summary.periods is empty %}
             <p class="empty">
                 {% if deliveries|filter(delivery => delivery.remainingKg is not null) is empty %}
-                    Indiquez le reste dans le silo sur une livraison, 0 s'il était vide, pour calculer une consommation à partir de celle-ci.
+                    {{ 'delivery.periods.need_remaining'|trans }}
                 {% else %}
-                    La consommation se calculera à la prochaine livraison, car le reste de celle-ci est connu.
+                    {{ 'delivery.periods.next_delivery'|trans }}
                 {% endif %}
             </p>
         {% else %}
             {% if summary.periods|filter(period => period.inconsistent) is not empty %}
-                <p class="empty">Une période donne une consommation négative : le reste à sa fin dépasse ce que le silo pouvait contenir. Corrigez ce reste sur la livraison concernée.</p>
+                <p class="empty">{{ 'delivery.periods.inconsistent'|trans }}</p>
             {% endif %}
             <div class="scroll">
                 <table class="periods">
                     <thead>
                         <tr>
-                            <th>Période</th>
-                            <th class="number">Durée</th>
-                            <th class="number">Consommation</th>
-                            <th class="number">Par an</th>
-                            <th class="number">Par jour</th>
-                            <th class="number">Dépensé</th>
-                            <th class="number">Dépensé par an</th>
+                            <th>{{ 'delivery.periods.column.period'|trans }}</th>
+                            <th class="number">{{ 'delivery.periods.column.duration'|trans }}</th>
+                            <th class="number">{{ 'delivery.periods.column.consumption'|trans }}</th>
+                            <th class="number">{{ 'delivery.periods.column.per_year'|trans }}</th>
+                            <th class="number">{{ 'delivery.periods.column.per_day'|trans }}</th>
+                            <th class="number">{{ 'delivery.periods.column.spent'|trans }}</th>
+                            <th class="number">{{ 'delivery.periods.column.spent_per_year'|trans }}</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for period in summary.periods|merge(summary.overall ? [summary.overall] : []) %}
-                            {% set atMostPrefix = period.exact ? '' : 'au plus ' %}
+                            {% set atMostPrefix = period.exact ? '' : 'delivery.at_most'|trans ~ ' ' %}
                             <tr>
-                                <td>{{ period is same as(summary.overall) ? 'Ensemble, du ' : 'Du ' }}{{ period.start|date('d/m/Y', false) }} au {{ period.end|date('d/m/Y', false) }}</td>
-                                <td class="number">{{ period.years|number_format(2, ',', ' ') }} ans</td>
+                                {% set dates = {start: period.start|date('d/m/Y', false), end: period.end|date('d/m/Y', false)} %}
+                                <td>{{ period is same as(summary.overall) ? 'delivery.periods.overall'|trans(dates) : 'delivery.periods.period'|trans(dates) }}</td>
+                                <td class="number">{{ 'delivery.periods.years'|trans({years: period.years|number_format(2)}) }}</td>
                                 {% if period.inconsistent %}
-                                    <td class="number">reste incohérent</td>
+                                    <td class="number">{{ 'delivery.periods.inconsistent_remaining'|trans }}</td>
                                     <td class="number">—</td>
                                     <td class="number">—</td>
                                 {% else %}
-                                    <td class="number">{{ atMostPrefix }}{{ (period.consumptionKg / 1000)|number_format(2, ',', ' ') }} t</td>
-                                    <td class="number">{{ atMostPrefix }}{{ (period.kgPerYear / 1000)|number_format(2, ',', ' ') }} t</td>
-                                    <td class="number">{{ atMostPrefix }}{{ period.kgPerDay|number_format(1, ',', ' ') }} kg</td>
+                                    <td class="number">{{ atMostPrefix }}{{ (period.consumptionKg / 1000)|number_format(2) }} t</td>
+                                    <td class="number">{{ atMostPrefix }}{{ (period.kgPerYear / 1000)|number_format(2) }} t</td>
+                                    <td class="number">{{ atMostPrefix }}{{ period.kgPerDay|number_format(1) }} kg</td>
                                 {% endif %}
-                                <td class="number">{{ (period.spendingCents / 100)|number_format(0, ',', ' ') }} €</td>
-                                <td class="number">{{ (period.spendingCentsPerYear / 100)|number_format(0, ',', ' ') }} €</td>
+                                <td class="number">{{ (period.spendingCents / 100)|number_format }} €</td>
+                                <td class="number">{{ (period.spendingCentsPerYear / 100)|number_format }} €</td>
                             </tr>
                         {% endfor %}
                     </tbody>
                 </table>
             </div>
             <p class="note">
-                Une période va d'une livraison dont le reste est connu à la suivante dont le reste est connu : consommation = reste au début + livré − reste à la fin.
-                Après le dernier reste connu, la période s'arrête à la dernière livraison et sa consommation est un maximum, car le silo n'était peut-être pas vide.
-                Les livraisons antérieures au premier reste connu n'entrent dans aucune période. Les livraisons d'un même jour comptent pour une seule, avec le plus petit reste indiqué. Dépensé : le coût des livraisons de la période, pas celui des granulés brûlés.
+                {{ 'delivery.periods.note.definition'|trans }}
+                {{ 'delivery.periods.note.last'|trans }}
+                {{ 'delivery.periods.note.rules'|trans }}
             </p>
         {% endif %}
 
-        <h2>Prix à la tonne</h2>
+        <h2>{{ 'delivery.prices.title'|trans }}</h2>
         <div class="card"><div class="chart short">{{ render_chart(prices) }}</div></div>
-        <p class="note">Une barre par livraison, hors frais : l'écart entre deux barres ne représente pas la durée entre deux livraisons.</p>
+        <p class="note">{{ 'delivery.prices.note'|trans }}</p>
 
-        <h2>Livraisons</h2>
+        <h2>{{ 'delivery.list.title'|trans }}</h2>
         <div class="scroll">
             <table class="deliveries">
                 <thead>
                     <tr>
-                        <th>Date</th>
-                        <th class="number">Masse</th>
-                        <th class="number">Prix à la tonne</th>
-                        <th class="number">Frais</th>
-                        <th class="number">Coût</th>
-                        <th class="number">Reste avant</th>
+                        <th>{{ 'delivery.list.column.date'|trans }}</th>
+                        <th class="number">{{ 'delivery.list.column.mass'|trans }}</th>
+                        <th class="number">{{ 'delivery.list.column.price_per_tonne'|trans }}</th>
+                        <th class="number">{{ 'delivery.list.column.fee'|trans }}</th>
+                        <th class="number">{{ 'delivery.list.column.cost'|trans }}</th>
+                        <th class="number">{{ 'delivery.list.column.remaining'|trans }}</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for delivery in deliveries %}
                         <tr>
                             <td><a href="{{ path('app_delivery_edit', {id: delivery.id}) }}">{{ delivery.date|date('d/m/Y', false) }}</a>{% if delivery.comment %}<br><span class="note">{{ delivery.comment }}</span>{% endif %}</td>
-                            <td class="number">{{ delivery.massKg|number_format(0, ',', ' ') }} kg</td>
-                            <td class="number">{{ (delivery.pricePerTonneCents / 100)|number_format(2, ',', ' ') }} €</td>
-                            <td class="number">{{ (delivery.feeCents / 100)|number_format(2, ',', ' ') }} €</td>
-                            <td class="number">{{ (delivery.costCents / 100)|number_format(2, ',', ' ') }} €</td>
-                            <td class="number">{{ delivery.remainingKg is null ? '—' : delivery.remainingKg|number_format(0, ',', ' ') ~ ' kg' }}</td>
+                            <td class="number">{{ delivery.massKg|number_format }} kg</td>
+                            <td class="number">{{ (delivery.pricePerTonneCents / 100)|number_format(2) }} €</td>
+                            <td class="number">{{ (delivery.feeCents / 100)|number_format(2) }} €</td>
+                            <td class="number">{{ (delivery.costCents / 100)|number_format(2) }} €</td>
+                            <td class="number">{{ delivery.remainingKg|quantity(0, 'kg') }}</td>
                         </tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
-        <p class="note">Cliquez sur une date pour modifier ou supprimer la livraison. — : reste inconnu.</p>
+        <p class="note">{{ 'delivery.list.note'|trans }}</p>
     {% endif %}
 
-    <h2 id="stock">Stock dans le silo</h2>
+    <h2 id="stock">{{ 'stock.title'|trans }}</h2>
     {% if stock is null %}
-        <p class="empty">Stock inconnu : aucun reste noté depuis la dernière livraison, ou plus de {{ constant('App\\Monitoring\\PelletStock::MAX_DAYS_WITHOUT_MEASUREMENT') }} jours sans mesure depuis. Notez un contrôle du silo, même estimé à vue, pour suivre le stock et la date de commande.</p>
+        <p class="empty">{{ 'stock.unknown'|trans({days: constant('App\\Monitoring\\PelletStock::MAX_DAYS_WITHOUT_MEASUREMENT')}) }}</p>
     {% else %}
         <div class="tiles">
             <div class="tile">
-                <div class="value">{{ (stock.stockKg / 1000)|number_format(2, ',', ' ') }} t</div>
-                <div class="label">Stock estimé, de {{ (stock.stockMinKg / 1000)|number_format(2, ',', ' ') }} à {{ (stock.stockMaxKg / 1000)|number_format(2, ',', ' ') }} t</div>
+                <div class="value">{{ (stock.stockKg / 1000)|number_format(2) }} t</div>
+                <div class="label">{{ 'stock.tile.estimate'|trans({minimum: (stock.stockMinKg / 1000)|number_format(2), maximum: (stock.stockMaxKg / 1000)|number_format(2)}) }}</div>
             </div>
             <div class="tile">
-                <div class="value">{{ stock.burnedKg|number_format(0, ',', ' ') }} kg</div>
-                <div class="label">Brûlés depuis le {{ stock.reference|date('d/m/Y', false) }}{{ stock.daysWithoutMeasurement > 0 ? ', dont ' ~ stock.daysWithoutMeasurement ~ ' jour' ~ (stock.daysWithoutMeasurement > 1 ? 's') ~ ' sans mesure' }}</div>
+                <div class="value">{{ stock.burnedKg|number_format }} kg</div>
+                <div class="label">{{ 'stock.tile.burned'|trans({date: stock.reference|date('d/m/Y', false)}) }}{{ stock.daysWithoutMeasurement > 0 ? 'stock.tile.days_without_measurement'|trans({count: stock.daysWithoutMeasurement}) }}</div>
             </div>
             <div class="tile">
-                <div class="value">{{ stock.rateKgPerDay is null ? '—' : stock.rateKgPerDay|number_format(1, ',', ' ') ~ ' kg/j' }}</div>
-                <div class="label">Rythme des {{ constant('App\\Monitoring\\PelletStock::RATE_DAYS') }} derniers jours complets{{ stock.annualRateKgPerDay is null ? '' : ' (moyenne de l\'année : ' ~ stock.annualRateKgPerDay|number_format(1, ',', ' ') ~ ' kg/j)' }}</div>
+                <div class="value">{{ stock.rateKgPerDay|quantity(1, 'unit.kg_per_day'|trans) }}</div>
+                <div class="label">{{ 'stock.tile.rate'|trans({days: constant('App\\Monitoring\\PelletStock::RATE_DAYS')}) }}{{ stock.annualRateKgPerDay is null ? '' : ' ' ~ 'stock.tile.annual_rate'|trans({rate: stock.annualRateKgPerDay|number_format(1)}) }}</div>
             </div>
             <div class="tile{{ stock.orderBefore and stock.orderBefore|date('Y-m-d') <= 'now'|date('Y-m-d') ? ' alert' }}">
                 <div class="value">{{ stock.orderBefore is null ? '—' : stock.orderBefore|date('d/m/Y', false) }}</div>
-                <div class="label">À commander avant{{ stock.emptyAround is null ? '' : ' (silo vide vers le ' ~ stock.emptyAround|date('d/m/Y', false) ~ ')' }}</div>
+                <div class="label">{{ 'stock.tile.order_before'|trans }}{{ stock.emptyAround is null ? '' : ' ' ~ 'stock.tile.empty_around'|trans({date: stock.emptyAround|date('d/m/Y', false)}) }}</div>
             </div>
         </div>
         <p class="note">
-            Point de départ : {{ stock.fromSiloCheck ? 'le contrôle du silo' : 'la livraison' }} du {{ stock.reference|date('d/m/Y', false) }}, {{ stock.referenceRemainingKg|number_format(0, ',', ' ') }} kg dans le silo{{ stock.deliveredSinceKg > 0 ? ', plus ' ~ stock.deliveredSinceKg|number_format(0, ',', ' ') ~ ' kg livrés depuis' }}.
-            Brûlé : temps de vis à {{ stock.gramsPerAugerSecond|number_format(2, ',', ' ') }} g/s, estimation à ±{{ (100 * constant('App\\Monitoring\\PelletStock::UNCERTAINTY'))|number_format(0) }} % ; un jour sans mesure compte au rythme récent.
-            Date de vide : au plus haut du rythme récent et de la moyenne de l'année, depuis le bas de la fourchette ; la commande la précède de {{ constant('App\\Monitoring\\PelletStock::DELIVERY_LEAD_DAYS') }} jours. Un hiver plus froid l'avance.
+            {% set start = {date: stock.reference|date('d/m/Y', false), remaining: stock.referenceRemainingKg|number_format} %}
+            {{ stock.fromSiloCheck ? 'stock.note.start_silo_check'|trans(start) : 'stock.note.start_delivery'|trans(start) }}{{ stock.deliveredSinceKg > 0 ? 'stock.note.delivered_since'|trans({delivered: stock.deliveredSinceKg|number_format}) }}.
+            {{ 'stock.note.burned'|trans({rate: stock.gramsPerAugerSecond|number_format(2), uncertainty: (100 * constant('App\\Monitoring\\PelletStock::UNCERTAINTY'))|number_format}) }}
+            {{ 'stock.note.empty_date'|trans({days: stock.deliveryLeadDays}) }}
         </p>
     {% endif %}
     {% if siloChecks is not empty %}
@@ -158,12 +160,12 @@
                 {% for siloCheck in siloChecks %}
                     <tr>
                         <td>{{ siloCheck.date|date('d/m/Y', false) }}</td>
-                        <td class="number">{{ siloCheck.remainingKg|number_format(0, ',', ' ') }} kg</td>
+                        <td class="number">{{ siloCheck.remainingKg|number_format }} kg</td>
                         <td>{{ siloCheck.comment }}</td>
                         <td>
                             <form method="post" action="{{ path('app_silo_check_delete', {id: siloCheck.id}) }}">
                                 <input type="hidden" name="_token" value="{{ csrf_token('delete-silo-check-' ~ siloCheck.id) }}">
-                                <button class="link" type="submit">Supprimer</button>
+                                <button class="link" type="submit">{{ 'action.delete'|trans }}</button>
                             </form>
                         </td>
                     </tr>

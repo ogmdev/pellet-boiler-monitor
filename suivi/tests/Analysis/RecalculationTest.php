@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace App\Tests\Analysis;
 
+use App\Analysis\DaySummary;
+use App\Analysis\DhwChargeRelation;
 use App\Analysis\Minute;
 use App\Analysis\Phase;
-use App\Analysis\Recalculation;
 use App\Entity\DhwCharge;
 use App\Logfile\LogfileImporter;
 use App\Repository\CycleRepository;
@@ -24,35 +25,35 @@ final class RecalculationTest extends KernelTestCase
 
     public function testAStartIsATransitionToStatusOneOrTwo(): void
     {
-        $summary = Recalculation::summary($this->measurements([99, 1, 2, 3, 4, 5, 99, 4, 5, 99, 2, 3, 7, 4, 5]), null);
+        $summary = DaySummary::of($this->measurements([99, 1, 2, 3, 4, 5, 99, 4, 5, 99, 2, 3, 7, 4, 5]), null);
 
-        self::assertSame(2, $summary['starts']);
+        self::assertSame(2, $summary->starts);
     }
 
     public function testASuctionDuringIgnitionCountsASingleStart(): void
     {
-        self::assertSame(1, Recalculation::summary($this->measurements([99, 2, 7, 7, 2, 3, 4, 5, 99]), null)['starts']);
-        self::assertSame(2, Recalculation::summary($this->measurements([99, 2, 3, 4, 5, 7, 2, 3, 4, 5, 99]), null)['starts']);
-        self::assertSame(0, Recalculation::summary($this->measurements([2, 3, 4]), 2)['starts']);
+        self::assertSame(1, DaySummary::of($this->measurements([99, 2, 7, 7, 2, 3, 4, 5, 99]), null)->starts);
+        self::assertSame(2, DaySummary::of($this->measurements([99, 2, 3, 4, 5, 7, 2, 3, 4, 5, 99]), null)->starts);
+        self::assertSame(0, DaySummary::of($this->measurements([2, 3, 4]), 2)->starts);
     }
 
     public function testAStartBegunTheDayBeforeCountsOnce(): void
     {
-        self::assertSame(0, Recalculation::summary($this->measurements([2, 2, 3, 4]), 2)['starts']);
-        self::assertSame(1, Recalculation::summary($this->measurements([2, 2, 3, 4]), 99)['starts']);
-        self::assertSame(1, Recalculation::summary($this->measurements([2, 2, 3, 4]), null)['starts']);
+        self::assertSame(0, DaySummary::of($this->measurements([2, 2, 3, 4]), 2)->starts);
+        self::assertSame(1, DaySummary::of($this->measurements([2, 2, 3, 4]), 99)->starts);
+        self::assertSame(1, DaySummary::of($this->measurements([2, 2, 3, 4]), null)->starts);
     }
 
     public function testTheAugerCountsItsShareOfEachMinuteByPhase(): void
     {
         $measurements = $this->measurements([99, 2, 2, 3, 4, 4, 5, 7], augerAndPause: [[0.0, 1.0], [50.0, 20.0], [30.0, 0.0], [0.0, 0.0], [17.0, 85.0], [18.0, 84.0], [0.0, 1.0], [5.0, 5.0]]);
 
-        $summary = Recalculation::summary($measurements, null);
+        $summary = DaySummary::of($measurements, null);
 
-        self::assertSame(102.9, $summary['ignitionAuger']);
-        self::assertSame(20.6, $summary['combustionAuger']);
-        self::assertSame(0.0, $summary['burnoutAuger']);
-        self::assertSame(153.4, $summary['totalAuger']);
+        self::assertSame(102.9, $summary->ignitionAuger);
+        self::assertSame(20.6, $summary->combustionAuger);
+        self::assertSame(0.0, $summary->burnoutAuger);
+        self::assertSame(153.4, $summary->totalAuger);
     }
 
     public function testDegreeHoursAccumulateTheGapBelowTheBaseAndCoverMinutesWithoutSensor(): void
@@ -63,10 +64,10 @@ final class RecalculationTest extends KernelTestCase
             default => null,
         }, range(0, 179)));
 
-        self::assertSame(9.0, Recalculation::summary($measurements, null)['degreeHours']);
-        self::assertSame(6.0, Recalculation::summary(\array_slice($measurements, 0, 120), null)['degreeHours']);
+        self::assertSame(9.0, DaySummary::of($measurements, null)->degreeHours);
+        self::assertSame(6.0, DaySummary::of(\array_slice($measurements, 0, 120), null)->degreeHours);
         $withoutSensor = $this->measurements([99], outdoorTemperatures: [null]);
-        self::assertNull(Recalculation::summary($withoutSensor, null)['degreeHours']);
+        self::assertNull(DaySummary::of($withoutSensor, null)->degreeHours);
     }
 
     public function testATouchLogfileExtractGivesTheReferenceScriptValues(): void
@@ -106,12 +107,12 @@ final class RecalculationTest extends KernelTestCase
         self::assertSame(0, $sunday->getDhwStarts());
         self::assertSame(47.2, $sunday->getDhwTemperatureMin());
         self::assertSame(65.2, $sunday->getDhwTemperatureMax());
-        self::assertTrue($sunday->getLegionellaReached());
+        self::assertTrue($sunday->reachedDhwTemperature(65.0));
         [$charge] = $charges->startedBetween(new \DateTimeImmutable('2026-11-01', $paris), new \DateTimeImmutable('2026-11-02', $paris));
         self::assertSame('03:30', $charge->getStartedAt()->setTimezone($paris)->format('H:i'));
         self::assertSame('04:14', $charge->getEndedAt()->setTimezone($paris)->format('H:i'));
         self::assertSame(Phase::Combustion, $charge->getStartPhase());
-        self::assertSame('Pendant un cycle', $charge->getRelation());
+        self::assertSame(DhwChargeRelation::DuringCycle, $charge->getRelation());
         self::assertSame([47.2, 65.2, 74.0, 61.0], [$charge->getDhwTemperatureStart(), $charge->getDhwTemperatureEnd(), $charge->getBoilerTemperatureStart(), $charge->getBoilerTemperatureMin()]);
 
         $tuesday = self::service(DayRepository::class)->find('2026-11-03');
@@ -120,11 +121,11 @@ final class RecalculationTest extends KernelTestCase
         self::assertSame(47, $tuesday->getDhwPumpMinutes());
         self::assertSame(1, $tuesday->getStarts());
         self::assertSame(1, $tuesday->getDhwStarts());
-        self::assertFalse($tuesday->getLegionellaReached());
+        self::assertFalse($tuesday->reachedDhwTemperature(65.0));
         [$charge] = $charges->startedBetween(new \DateTimeImmutable('2026-11-03', $paris), new \DateTimeImmutable('2026-11-04', $paris));
         self::assertSame('04:20', $charge->getStartedAt()->setTimezone($paris)->format('H:i'));
         self::assertSame(Phase::Off, $charge->getStartPhase());
-        self::assertSame('Démarrage provoqué', $charge->getRelation());
+        self::assertSame(DhwChargeRelation::StartCaused, $charge->getRelation());
         self::assertSame([44.0, 55.5, 70.0, 57.0], [$charge->getDhwTemperatureStart(), $charge->getDhwTemperatureEnd(), $charge->getBoilerTemperatureStart(), $charge->getBoilerTemperatureMin()]);
     }
 
@@ -142,7 +143,7 @@ final class RecalculationTest extends KernelTestCase
         self::assertSame(92, $charge->getMinutes());
         self::assertSame([29.7, 56.5, 72.0, 59.3], [$charge->getDhwTemperatureStart(), $charge->getDhwTemperatureEnd(), $charge->getBoilerTemperatureStart(), $charge->getBoilerTemperatureMin()]);
         self::assertSame(Phase::Ignition, $charge->getStartPhase());
-        self::assertSame('Pendant un cycle', $charge->getRelation());
+        self::assertSame(DhwChargeRelation::DuringCycle, $charge->getRelation());
         $day = self::service(DayRepository::class)->find('2026-10-30');
         self::assertNotNull($day);
         self::assertSame([1, 92, 1, 0], [$day->getDhwCharges(), $day->getDhwPumpMinutes(), $day->getStarts(), $day->getDhwStarts()]);
@@ -174,7 +175,9 @@ final class RecalculationTest extends KernelTestCase
         $importer->import('touch_20261105.csv', self::logfile(\array_slice($rows, 30)));
         $paris = new \DateTimeZone('Europe/Paris');
 
-        [$charge] = self::service(DhwChargeRepository::class)->startedBetween(new \DateTimeImmutable('2026-11-04', $paris), new \DateTimeImmutable('2026-11-05', $paris));
+        $charges = self::service(DhwChargeRepository::class)->startedBetween(new \DateTimeImmutable('2026-11-04', $paris), new \DateTimeImmutable('2026-11-05', $paris));
+        self::assertCount(1, $charges);
+        [$charge] = $charges;
         self::assertSame(['23:50', '23:56', '00:09'], [$charge->getDemandedAt()->setTimezone($paris)->format('H:i'), $charge->getStartedAt()->setTimezone($paris)->format('H:i'), $charge->getEndedAt()->setTimezone($paris)->format('H:i')]);
         self::assertSame(14, $charge->getMinutes());
         self::assertSame(1, $charge->getStarts());
@@ -193,11 +196,11 @@ final class RecalculationTest extends KernelTestCase
         $charge = new DhwCharge($before, $measurements[1]->recordedAt, $measurements[3]->recordedAt, 3, null, null, null, null, Phase::Off->value, 1);
         $previousDayCharge = new DhwCharge($before, $before->modify('+1 minute'), $measurements[0]->recordedAt, 1, null, null, null, null, Phase::Off->value, 1);
 
-        $summary = Recalculation::summary($measurements, 99, [$charge, $previousDayCharge]);
-        self::assertSame([1, 1, 1], [$summary['starts'], $summary['dhwStarts'], $summary['dhwCharges']]);
+        $summary = DaySummary::of($measurements, 99, [$charge, $previousDayCharge]);
+        self::assertSame([1, 1, 1], [$summary->starts, $summary->dhwStarts, $summary->dhwCharges]);
 
-        $summary = Recalculation::summary($measurements, 2, [$charge]);
-        self::assertSame([0, 0, 1], [$summary['starts'], $summary['dhwStarts'], $summary['dhwCharges']]);
+        $summary = DaySummary::of($measurements, 2, [$charge]);
+        self::assertSame([0, 0, 1], [$summary->starts, $summary->dhwStarts, $summary->dhwCharges]);
     }
 
     /**

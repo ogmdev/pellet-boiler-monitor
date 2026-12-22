@@ -1,34 +1,34 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Tableau de bord{% endblock %}
+{% block title %}{{ 'dashboard.title'|trans }}{% endblock %}
 
 {% block body %}
-    <h1>Tableau de bord</h1>
+    <h1>{{ 'dashboard.title'|trans }}</h1>
     <p class="subtitle">
-        {% if lastMeasurement %}Dernière mesure : {{ lastMeasurement|date('d/m/Y H:i') }}{% if logfileDelay is not null and logfileDelay > 0 %} ({{ logfileDelay }} min avant le relevé : le Touch écrit son journal en différé){% endif %}{% else %}Aucune mesure importée.{% endif %}
-        {% if reading %} · relevé du {{ reading.recordedAt|date('d/m/Y H:i') }}{% endif %}
+        {% if lastMeasurement %}{{ 'dashboard.last_measurement'|trans({at: lastMeasurement|date('d/m/Y H:i')}) }}{% if logfileDelay is not null and logfileDelay > 0 %} {{ 'dashboard.logfile_delay'|trans({minutes: logfileDelay}) }}{% endif %}{% else %}{{ 'dashboard.no_measurement'|trans }}{% endif %}
+        {% if reading %} · {{ 'dashboard.reading_at'|trans({at: reading.recordedAt|date('d/m/Y H:i')}) }}{% endif %}
     </p>
 
     {% if measurementsOverdue is not null %}
-        <p class="empty signal">Aucune nouvelle mesure depuis {{ measurementsOverdue }} h, alors que le journal n'a d'ordinaire que 2 h de retard : la collecte ou la chaudière ne répondent plus.</p>
+        <p class="empty signal">{{ 'dashboard.measurements_overdue'|trans({hours: measurementsOverdue}) }}</p>
     {% endif %}
     {% if gaps is not empty or daysWithoutMeasurement is not empty %}
-        <p class="empty signal">Mesures manquantes sur les {{ constant('App\\Controller\\DashboardController::GAP_DAYS') }} derniers jours :
+        <p class="empty signal">{{ 'dashboard.gaps'|trans({days: constant('App\\Monitoring\\MeasurementGaps::DAYS')}) }}
             {% for day in gaps %}<a href="{{ path('app_day', {date: day.date|date('Y-m-d', false)}) }}">{{ day.date|date('d/m', false) }}</a> {% for gap in day.gaps %}{{ gap.start }}–{{ gap.end }}{{ loop.last ? '' : ', ' }}{% endfor %}{{ loop.last ? '.' : ' · ' }}{% endfor %}
-            {% if daysWithoutMeasurement is not empty %}Aucune mesure le {% for date in daysWithoutMeasurement %}{{ date|date('d/m', false) }}{{ loop.last ? '.' : ', ' }}{% endfor %}{% endif %}
-            Une coupure de la chaudière ou un redémarrage du Touch se note dans le journal des réglages.</p>
+            {% if daysWithoutMeasurement is not empty %}{{ 'dashboard.no_measurement_on'|trans }} {% for date in daysWithoutMeasurement %}{{ date|date('d/m', false) }}{{ loop.last ? '.' : ', ' }}{% endfor %}{% endif %}
+            {{ 'dashboard.gaps_hint'|trans }}</p>
     {% endif %}
     {% if clockDrift %}
-        <p class="empty clock">L'horloge de la chaudière est en {{ clockDrift }} : ses plannings de chauffage et les mesures sont décalés d'autant. À régler sur la chaudière, en vérifiant l'heure obtenue (voir le README du suivi).</p>
+        <p class="empty clock">{{ 'dashboard.clock_drift'|trans({drift: clockDrift}) }}</p>
     {% endif %}
 
     {% if reading %}
         <div class="tiles">
-            {% for key, label in {state: 'État de la chaudière', boiler: 'Température de chaudière', outdoor: 'Température extérieure', stock: 'Granulés dans le silo (estimé)', starts: 'Démarrages depuis la mise en service', faults: 'Défauts en mémoire'} %}
+            {% for key, label in {state: 'dashboard.tile.state'|trans, boiler: 'dashboard.tile.boiler'|trans, outdoor: 'dashboard.tile.outdoor'|trans, stock: 'dashboard.tile.stock'|trans, starts: 'dashboard.tile.starts'|trans, faults: 'dashboard.tile.faults'|trans} %}
                 {% if key == 'stock' %}
                     <div class="tile{{ stock and stock.orderBefore and stock.orderBefore|date('Y-m-d') <= 'now'|date('Y-m-d') ? ' alert' }}">
-                        <div class="value">{{ stock ? (stock.stockKg / 1000)|number_format(1, ',', ' ') ~ ' t' : '—' }}</div>
-                        <div class="label"><a href="{{ path('app_deliveries') }}#stock">{{ label }}</a>{{ stock and stock.orderBefore ? ', à commander avant le ' ~ stock.orderBefore|date('d/m', false) }}</div>
+                        <div class="value">{{ stock ? (stock.stockKg / 1000)|number_format(1) ~ ' t' : '—' }}</div>
+                        <div class="label"><a href="{{ path('app_deliveries') }}#stock">{{ label }}</a>{{ stock and stock.orderBefore ? 'dashboard.tile.order_before'|trans({date: stock.orderBefore|date('d/m', false)}) }}</div>
                     </div>
                 {% else %}
                     {% set value = reading.display(variables[key]) %}
@@ -42,83 +42,83 @@
     {% endif %}
 
     {% if charts is null %}
-        <p class="empty">Aucun journal importé pour l'instant. La collecte récupère les journaux de la chaudière chaque heure ; <code>bin/console app:logfiles:import</code> importe des fichiers existants.</p>
+        <p class="empty">{{ 'dashboard.no_logfile'|trans|raw }}</p>
     {% else %}
-        <h2>Température extérieure par jour</h2>
+        <h2>{{ 'dashboard.outdoor.title'|trans }}</h2>
         <div class="card"><div class="chart short">{{ render_chart(charts.outdoor) }}</div></div>
-        <p class="note">Courbe : moyenne du jour ; bande : du minimum au maximum. Point creux : jour incomplet. {{ constant('App\\Monitoring\\Charts::SETTING_CHANGE_MARKER') }} après la date, sur tous les graphiques : jour d'un réglage.</p>
+        <p class="note">{{ 'dashboard.outdoor.note'|trans({marker: constant('App\\Monitoring\\Charts::SETTING_CHANGE_MARKER')}) }}</p>
 
-        <h2>Temps de marche par jour</h2>
+        <h2>{{ 'dashboard.phases.title'|trans }}</h2>
         <div class="card"><div class="chart">{{ render_chart(charts.phases) }}</div></div>
-        <p class="note">Allumage et fin de combustion sont du temps de marche sans production utile : plus leur part est faible, mieux la chaudière travaille.</p>
+        <p class="note">{{ 'dashboard.phases.note'|trans }}</p>
 
         <div class="grid">
             <div>
-                <h2>Vis par jour</h2>
+                <h2>{{ 'dashboard.auger.title'|trans }}</h2>
                 <div class="card"><div class="chart">{{ render_chart(charts.auger) }}</div></div>
-                <p class="note">Temps de marche de la vis de trémie, reflet relatif des granulés brûlés : la vis tournée à l'allumage chauffe peu.</p>
+                <p class="note">{{ 'dashboard.auger.note'|trans }}</p>
             </div>
             <div>
-                <h2>Vis selon les degrés-jours</h2>
+                <h2>{{ 'dashboard.auger_by_degree_days.title'|trans }}</h2>
                 <div class="card"><div class="chart">{{ render_chart(charts.augerByDegreeDays) }}</div></div>
-                <p class="note">Jours complets seulement. À froid égal, un réglage qui économise des granulés fait descendre les points.</p>
+                <p class="note">{{ 'dashboard.auger_by_degree_days.note'|trans }}</p>
             </div>
         </div>
 
         <div class="grid">
             <div>
-                <h2>Démarrages par jour</h2>
+                <h2>{{ 'dashboard.starts.title'|trans }}</h2>
                 <div class="card"><div class="chart">{{ render_chart(charts.starts) }}</div></div>
-                <p class="note">Point creux : jour incomplet, dont le total n'est que partiel.</p>
+                <p class="note">{{ 'dashboard.starts.note'|trans }}</p>
             </div>
             <div>
-                <h2>Combustion par démarrage</h2>
+                <h2>{{ 'dashboard.combustion.title'|trans }}</h2>
                 <div class="card"><div class="chart">{{ render_chart(charts.combustion) }}</div></div>
-                <p class="note">Durée moyenne de combustion d'un cycle : des cycles plus longs usent moins la chaudière.</p>
+                <p class="note">{{ 'dashboard.combustion.note'|trans }}</p>
             </div>
         </div>
 
-        <h2>Démarrages selon la température extérieure</h2>
+        <h2>{{ 'dashboard.by_outdoor.title'|trans }}</h2>
         <div class="card"><div class="chart">{{ render_chart(charts.byOutdoor) }}</div></div>
-        <p class="note">Jours complets seulement. À température égale, un réglage efficace fait descendre les points.</p>
+        <p class="note">{{ 'dashboard.by_outdoor.note'|trans }}</p>
 
-        <h2>Jours</h2>
+        <h2>{{ 'dashboard.days.title'|trans }}</h2>
         <div class="scroll">
             <table>
                 <thead>
                     <tr>
-                        <th>Jour</th>
-                        <th class="number">T ext. moy.</th>
-                        <th class="number">Démarrages</th>
-                        <th class="number">Combustion</th>
-                        <th class="number">par démarrage</th>
-                        <th class="number">Allumage + fin</th>
-                        <th class="number">Pompes circuits</th>
-                        <th class="number">Démarrages / h de pompes</th>
-                        <th class="number">T chaudière moy.</th>
-                        <th class="number">DJ</th>
-                        <th class="number">Vis</th>
-                        <th class="number">dont allumage</th>
-                        <th class="number">Vis / DJ</th>
-                        <th class="number">Réglages</th>
+                        <th>{{ 'column.day'|trans }}</th>
+                        <th class="number">{{ 'column.outdoor_average'|trans }}</th>
+                        <th class="number">{{ 'dashboard.column.starts'|trans }}</th>
+                        <th class="number">{{ 'dashboard.column.combustion'|trans }}</th>
+                        <th class="number">{{ 'dashboard.column.per_start'|trans }}</th>
+                        <th class="number">{{ 'dashboard.column.ignition_and_burnout'|trans }}</th>
+                        <th class="number">{{ 'dashboard.column.circuit_pumps'|trans }}</th>
+                        <th class="number">{{ 'dashboard.column.starts_per_pump_hour'|trans }}</th>
+                        <th class="number">{{ 'dashboard.column.boiler_average'|trans }}</th>
+                        <th class="number">{{ 'dashboard.column.degree_days'|trans }}</th>
+                        <th class="number">{{ 'dashboard.column.auger'|trans }}</th>
+                        <th class="number">{{ 'dashboard.column.ignition_share'|trans }}</th>
+                        <th class="number">{{ 'dashboard.column.auger_per_degree_day'|trans }}</th>
+                        <th class="number">{{ 'dashboard.column.setting_changes'|trans }}</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for day in days %}
                         <tr class="{{ day.complete ? '' : 'incomplete' }}">
-                            <td><a href="{{ path('app_day', {date: day.date|date('Y-m-d', false)}) }}">{{ day.date|format_date(pattern: 'EEE dd/MM', locale: 'fr', timezone: false) }}</a>{{ day.complete ? '' : ' *' }}</td>
-                            <td class="number">{{ day.outdoorTemperatureAverage is null ? '—' : day.outdoorTemperatureAverage|number_format(1, ',', ' ') ~ ' °C' }}</td>
+                            <td><a href="{{ path('app_day', {date: day.date|date('Y-m-d', false)}) }}">{{ day.date|format_date(pattern: 'EEE dd/MM', timezone: false) }}</a>{{ day.complete ? '' : ' *' }}</td>
+                            <td class="number">{{ day.outdoorTemperatureAverage|quantity(1, '°C') }}</td>
                             <td class="number">{{ day.starts }}</td>
                             <td class="number">{{ (day.combustionMinutes // 60) }} h {{ '%02d'|format(day.combustionMinutes % 60) }}</td>
-                            <td class="number">{{ day.combustionPerStart is null ? '—' : day.combustionPerStart|number_format(0) ~ ' min' }}</td>
-                            <td class="number">{{ day.ignitionAndBurnoutShare is null ? '—' : (100 * day.ignitionAndBurnoutShare)|number_format(0) ~ ' %' }}</td>
+                            <td class="number">{{ day.combustionPerStart|quantity(0, 'min') }}</td>
+                            <td class="number">{{ day.ignitionAndBurnoutShare is null ? '—' : (100 * day.ignitionAndBurnoutShare)|number_format ~ ' %' }}</td>
                             <td class="number">{{ (day.circuitPumpMinutes // 60) }} h {{ '%02d'|format(day.circuitPumpMinutes % 60) }}</td>
-                            <td class="number">{{ day.startsPerPumpHour is null ? '—' : day.startsPerPumpHour|number_format(2, ',', ' ') }}</td>
-                            <td class="number">{{ day.boilerTemperatureAverage is null ? '—' : day.boilerTemperatureAverage|number_format(1, ',', ' ') ~ ' °C' }}</td>
-                            <td class="number">{{ day.degreeDays is null ? '—' : day.degreeDays|number_format(1, ',', ' ') }}</td>
-                            <td class="number">{{ day.totalAuger|number_format(0, ',', ' ') }} s</td>
-                            <td class="number">{{ day.ignitionAugerShare is null ? '—' : (100 * day.ignitionAugerShare)|number_format(0) ~ ' %' }}</td>
-                            <td class="number">{{ day.augerPerDegreeDay is null ? '—' : day.augerPerDegreeDay|number_format(0, ',', ' ') ~ ' s' }}</td>
+                            <td class="number">{{ day.startsPerPumpHour|quantity(2) }}</td>
+                            <td class="number">{{ day.boilerTemperatureAverage|quantity(1, '°C') }}</td>
+                            <td class="number">{{ day.degreeDays|quantity(1) }}</td>
+                            <td class="number">{{ day.totalAuger|number_format }} s</td>
+                            <td class="number">{{ day.ignitionAugerShare is null ? '—' : (100 * day.ignitionAugerShare)|number_format ~ ' %' }}</td>
+                            <td class="number">{{ day.augerPerDegreeDay|quantity(0, 's') }}</td>
                             {% set settingChangeCount = settingChangesPerDay[day.date|date('Y-m-d', false)] ?? 0 %}
                             <td class="number">{% if settingChangeCount > 0 %}<a href="{{ path('app_day', {date: day.date|date('Y-m-d', false)}) }}">{{ settingChangeCount }}</a>{% endif %}</td>
                         </tr>
@@ -126,12 +126,12 @@
                 </tbody>
             </table>
         </div>
-        <p class="note">* Jour incomplet : moins de 23 h de mesures. DJ : degrés-jours en base {{ constant('App\\Analysis\\Recalculation::DEGREE_HOURS_BASE') }} °C de la sonde extérieure ; pas de vis par degré-jour sous {{ constant('App\\Entity\\Day::MINIMUM_DEGREE_DAYS') }} degré-jour ; pas de démarrages par heure de pompes sous {{ constant('App\\Entity\\Day::MINIMUM_PUMP_MINUTES') }} minutes de pompes.</p>
+        <p class="note">{{ 'note.incomplete_day'|trans }} {{ 'dashboard.days.note'|trans({base: constant('App\\Analysis\\DaySummary::DEGREE_HOURS_BASE'), degree_days: constant('App\\Entity\\Day::MINIMUM_DEGREE_DAYS'), pump_minutes: constant('App\\Entity\\Day::MINIMUM_PUMP_MINUTES')}) }}</p>
     {% endif %}
 
-    <h2>Derniers réglages</h2>
+    <h2>{{ 'dashboard.setting_changes.title'|trans }}</h2>
     {% if settingChanges is empty %}
-        <p class="note">Aucun réglage enregistré. Les changements faits sur la chaudière sont détectés à chaque relevé ; <a href="{{ path('app_setting_change_new') }}">ajoutez-en un</a> à la main.</p>
+        <p class="note">{{ 'dashboard.setting_changes.empty'|trans({url: path('app_setting_change_new')|escape})|raw }}</p>
     {% else %}
         <table>
             <tbody>

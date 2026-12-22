@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests;
 
+use App\Analysis\DaySummary;
 use App\Entity\Day;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
@@ -164,30 +165,30 @@ trait TestFixtures
     private static function completeDay(string $date, int $starts, float $ignitionAuger, float $combustionAuger, ?float $degreeHours, int $pumpMinutes = 0): Day
     {
         $day = new Day(new \DateTimeImmutable($date));
-        $day->update([
-            'minutes' => 1440,
-            'outdoorTemperatureAverage' => null,
-            'outdoorTemperatureMin' => null,
-            'outdoorTemperatureMax' => null,
-            'boilerTemperatureAverage' => null,
-            'starts' => $starts,
-            'ignitionMinutes' => 0,
-            'combustionMinutes' => 0,
-            'burnoutMinutes' => 0,
-            'circuitPumpMinutes' => $pumpMinutes,
-            'dhwPumpMinutes' => 0,
-            'totalAuger' => $ignitionAuger + $combustionAuger,
-            'ignitionAuger' => $ignitionAuger,
-            'combustionAuger' => $combustionAuger,
-            'burnoutAuger' => 0.0,
-            'degreeHours' => $degreeHours,
-            'dhwCharges' => 0,
-            'dhwStarts' => 0,
-            'dhwTemperatureMin' => null,
-            'dhwTemperatureMax' => null,
-            'combustionDraught' => null,
-            'combustionDraughtSetpoint' => null,
-        ]);
+        $day->update(new DaySummary(
+            minutes: 1440,
+            outdoorTemperatureAverage: null,
+            outdoorTemperatureMin: null,
+            outdoorTemperatureMax: null,
+            boilerTemperatureAverage: null,
+            starts: $starts,
+            ignitionMinutes: 0,
+            combustionMinutes: 0,
+            burnoutMinutes: 0,
+            circuitPumpMinutes: $pumpMinutes,
+            dhwPumpMinutes: 0,
+            totalAuger: $ignitionAuger + $combustionAuger,
+            ignitionAuger: $ignitionAuger,
+            combustionAuger: $combustionAuger,
+            burnoutAuger: 0.0,
+            degreeHours: $degreeHours,
+            dhwCharges: 0,
+            dhwStarts: 0,
+            dhwTemperatureMin: null,
+            dhwTemperatureMax: null,
+            combustionDraught: null,
+            combustionDraughtSetpoint: null,
+        ));
 
         return $day;
     }

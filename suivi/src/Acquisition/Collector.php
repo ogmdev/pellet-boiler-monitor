@@ -9,11 +9,13 @@ use App\Entity\SettingChange;
 use App\Logfile\ImportResult;
 use App\Logfile\LogfileImporter;
 use App\Repository\ReadingRepository;
+use App\Touch\BoilerTimezone;
 use App\Touch\TouchClient;
+use App\Touch\TouchLabels;
+use App\Touch\TouchLock;
 use App\Touch\TouchVariables;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Clock\ClockInterface;
 
 final readonly class Collector
 {
@@ -24,39 +26,35 @@ final readonly class Collector
         private LogfileImporter $importer,
         private ReadingRepository $readings,
         private EntityManagerInterface $entityManager,
-        private LockFactory $locks,
-        #[Autowire(env: 'TOUCH_TIMEZONE')]
-        private string $timezone,
+        private TouchLock $touchLock,
+        private BoilerTimezone $timezone,
+        private ClockInterface $clock,
+        private TouchLabels $touchLabels,
     ) {
     }
 
     public function takeReading(): Reading
     {
-        $lock = $this->locks->createLock('touch');
-        $lock->acquire(true);
-
-        try {
+        return $this->touchLock->waitThenRun(function (): Reading {
             $variables = $this->client->readVariables([...TouchVariables::READING, ...TouchVariables::SETTINGS, TouchVariables::CLOCK]);
 
-            $now = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
+            $now = $this->clock->withTimeZone('UTC')->now();
             $previous = $this->readings->latest();
             $reading = Reading::fromVariables($now, $variables);
             $this->entityManager->persist($reading);
 
             foreach (TouchVariables::SETTINGS as $name) {
-                $before = $previous?->display($name);
-                $after = $reading->display($name);
-                if (null !== $before && '' !== $before && null !== $after && '' !== $after && $before !== $after) {
-                    $this->entityManager->persist(SettingChange::fromTouch($now, $name, $reading->getVariables()[$name]['label'], $before, $after));
+                $before = $previous?->variable($name);
+                $after = $reading->variable($name);
+                if (true === $before?->wasRead() && true === $after?->wasRead() && $before->value !== $after->value) {
+                    $this->entityManager->persist(SettingChange::fromTouch($now, $name, $this->touchLabels->label($name), $before->display(), $after->display()));
                 }
             }
 
             $this->entityManager->flush();
 
             return $reading;
-        } finally {
-            $lock->release();
-        }
+        });
     }
 
     /**
@@ -64,11 +62,8 @@ final readonly class Collector
      */
     public function collectLogfiles(int $days = self::DAYS_KEPT_BY_THE_TOUCH): array
     {
-        $lock = $this->locks->createLock('touch');
-        $lock->acquire(true);
-
-        try {
-            $today = new \DateTimeImmutable('today', new \DateTimeZone($this->timezone));
+        return $this->touchLock->waitThenRun(function () use ($days): array {
+            $today = $this->clock->withTimeZone($this->timezone)->now()->setTime(0, 0);
             $results = [];
             for ($offset = $days - 1; $offset >= 0; --$offset) {
                 $name = 'touch_'.$today->modify(\sprintf('-%d days', $offset))->format('Ymd').'.csv';
@@ -79,8 +74,6 @@ final readonly class Collector
             }
 
             return $results;
-        } finally {
-            $lock->release();
-        }
+        });
     }
 }

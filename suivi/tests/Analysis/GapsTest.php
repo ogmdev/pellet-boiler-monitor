@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Analysis;
 
+use App\Analysis\Gap;
 use App\Analysis\Gaps;
 use PHPUnit\Framework\TestCase;
 
@@ -20,10 +21,10 @@ final class GapsTest extends TestCase
 
         $gaps = Gaps::forDay([null, ...$timestamps, null], new \DateTimeImmutable('2026-11-12', $paris), new \DateTimeImmutable('2026-11-13', $paris), $paris);
 
-        self::assertSame([
-            ['start' => '00:01', 'end' => '07:00', 'minutes' => 419],
-            ['start' => '07:05', 'end' => '08:05', 'minutes' => 60],
-            ['start' => '08:06', 'end' => '12:22', 'minutes' => 256],
+        self::assertEquals([
+            new Gap('00:01', '07:00', 419),
+            new Gap('07:05', '08:05', 60),
+            new Gap('08:06', '12:22', 256),
         ], $gaps);
     }
 }

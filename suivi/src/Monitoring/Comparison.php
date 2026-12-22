@@ -4,40 +4,48 @@ declare(strict_types=1);
 
 namespace App\Monitoring;
 
-use App\Analysis\Recalculation;
+use App\Analysis\DaySummary;
 use App\Entity\Day;
 use App\Entity\SettingChange;
 use App\Repository\DayRepository;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use App\Touch\BoilerTimezone;
+use Symfony\Component\Translation\TranslatableMessage;
+
+use function Symfony\Component\Translation\t;
 
 final readonly class Comparison
 {
-    public const array INDICATORS = [
-        'outdoorTemperature' => ['Température extérieure moyenne', '°C', 1],
-        'starts' => ['Démarrages par jour', '', 1],
-        'combustionHours' => ['Combustion par jour', 'h', 1],
-        'combustionPerStart' => ['Combustion par démarrage', 'min', 0],
-        'ignitionAndBurnoutShare' => ['Allumage et fin dans le temps de marche', '%', 0],
-        'pumpHours' => ['Pompes des circuits par jour', 'h', 1],
-        'startsPerPumpHour' => ['Démarrages par heure de pompes', '', 2],
-        'boilerTemperature' => ['Température de chaudière moyenne', '°C', 1],
-        'degreeDays' => ['Degrés-jours par jour (base '.Recalculation::DEGREE_HOURS_BASE.' °C)', 'DJ', 1],
-        'totalAuger' => ['Vis par jour', 's', 0],
-        'ignitionAuger' => ['Vis à l\'allumage par jour', 's', 0],
-        'ignitionAugerShare' => ['Part de l\'allumage dans la vis', '%', 0],
-        'ignitionAugerPerStart' => ['Vis d\'allumage par démarrage', 's', 0],
-        'combustionAugerPerStart' => ['Vis de combustion par démarrage', 's', 0],
-        'augerPerDegreeDay' => ['Vis par degré-jour', 's/DJ', 0],
-        'dhwCharges' => ['Charges d\'eau chaude par jour', '', 1],
-        'dhwPumpMinutes' => ['Pompe d\'eau chaude par jour', 'min', 0],
-        'dhwStarts' => ['Démarrages dus à l\'eau chaude par jour', '', 1],
-    ];
-
     public function __construct(
         private DayRepository $days,
-        #[Autowire(env: 'TOUCH_TIMEZONE')]
-        private string $timezone,
+        private BoilerTimezone $timezone,
     ) {
+    }
+
+    /**
+     * @return array<string, array{TranslatableMessage, ?TranslatableMessage, int}>
+     */
+    public static function indicators(): array
+    {
+        return [
+            'outdoorTemperature' => [t('comparison.outdoor_temperature'), t('unit.celsius'), 1],
+            'starts' => [t('comparison.starts'), null, 1],
+            'combustionHours' => [t('comparison.combustion_hours'), t('unit.hours'), 1],
+            'combustionPerStart' => [t('comparison.combustion_per_start'), t('unit.minutes'), 0],
+            'ignitionAndBurnoutShare' => [t('comparison.ignition_and_burnout_share'), t('unit.percent'), 0],
+            'pumpHours' => [t('comparison.pump_hours'), t('unit.hours'), 1],
+            'startsPerPumpHour' => [t('comparison.starts_per_pump_hour'), null, 2],
+            'boilerTemperature' => [t('comparison.boiler_temperature'), t('unit.celsius'), 1],
+            'degreeDays' => [t('comparison.degree_days', ['base' => DaySummary::DEGREE_HOURS_BASE]), t('unit.degree_days'), 1],
+            'totalAuger' => [t('comparison.total_auger'), t('unit.seconds'), 0],
+            'ignitionAuger' => [t('comparison.ignition_auger'), t('unit.seconds'), 0],
+            'ignitionAugerShare' => [t('comparison.ignition_auger_share'), t('unit.percent'), 0],
+            'ignitionAugerPerStart' => [t('comparison.ignition_auger_per_start'), t('unit.seconds'), 0],
+            'combustionAugerPerStart' => [t('comparison.combustion_auger_per_start'), t('unit.seconds'), 0],
+            'augerPerDegreeDay' => [t('comparison.auger_per_degree_day'), t('unit.seconds_per_degree_day'), 0],
+            'dhwCharges' => [t('comparison.dhw_charges'), null, 1],
+            'dhwPumpMinutes' => [t('comparison.dhw_pump_minutes'), t('unit.minutes'), 0],
+            'dhwStarts' => [t('comparison.dhw_starts'), null, 1],
+        ];
     }
 
     /**
@@ -45,7 +53,7 @@ final readonly class Comparison
      */
     public function around(SettingChange $settingChange, int $dayCount): array
     {
-        $date = $settingChange->getEffectiveAt()->setTimezone(new \DateTimeZone($this->timezone));
+        $date = $settingChange->getEffectiveAt()->setTimezone($this->timezone);
         $changeDay = new \DateTimeImmutable($date->format('Y-m-d'));
         $before = array_filter($this->days->between($changeDay->modify(\sprintf('-%d days', $dayCount)), $changeDay), static fn (Day $day): bool => $day->isComplete());
         $after = array_filter($this->days->between($changeDay->modify('+1 day'), $changeDay->modify(\sprintf('+%d days', $dayCount + 1))), static fn (Day $day): bool => $day->isComplete());

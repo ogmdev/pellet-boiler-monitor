@@ -9,21 +9,21 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 final class DeliveryData
 {
-    #[Assert\NotNull(message: 'Indiquez la date de la livraison.')]
+    #[Assert\NotNull]
     public ?\DateTimeImmutable $date = null;
 
-    #[Assert\NotNull(message: 'Indiquez la masse livrée.')]
-    #[Assert\Positive(message: 'La masse livrée doit être positive.')]
+    #[Assert\NotNull]
+    #[Assert\Positive]
     public ?int $massKg = null;
 
-    #[Assert\NotNull(message: 'Indiquez le prix à la tonne.')]
-    #[Assert\PositiveOrZero(message: 'Le prix ne peut pas être négatif.')]
+    #[Assert\NotNull]
+    #[Assert\PositiveOrZero]
     public ?int $pricePerTonneCents = null;
 
-    #[Assert\PositiveOrZero(message: 'Les frais ne peuvent pas être négatifs.')]
+    #[Assert\PositiveOrZero]
     public ?int $feeCents = 0;
 
-    #[Assert\PositiveOrZero(message: 'Le reste ne peut pas être négatif.')]
+    #[Assert\PositiveOrZero]
     public ?int $remainingKg = null;
 
     public ?string $comment = null;

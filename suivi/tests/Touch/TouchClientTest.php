@@ -8,7 +8,6 @@ use App\Touch\TouchClient;
 use App\Touch\TouchConnectionException;
 use App\Touch\TouchVariables;
 use PHPUnit\Framework\TestCase;
-use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\HttpClient\MockHttpClient;
 
@@ -16,7 +15,7 @@ final class TouchClientTest extends TestCase
 {
     private SimulatedBoiler $boiler;
 
-    private CacheItemPoolInterface $cache;
+    private ArrayAdapter $cache;
 
     protected function setUp(): void
     {
@@ -29,7 +28,7 @@ final class TouchClientTest extends TestCase
         $this->client()->readVariables([TouchVariables::SILO]);
         $variables = $this->client()->readVariables([TouchVariables::SILO]);
 
-        self::assertSame('2 675 kg', $variables[TouchVariables::SILO]->display());
+        self::assertSame('2 675 kg', $variables[TouchVariables::SILO]->readValue()->display());
         self::assertSame(1, $this->boiler->connections);
     }
 

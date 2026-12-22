@@ -26,11 +26,11 @@ final class NavigationSlotTest extends WebTestCase
         self::signIn($client, false);
         $twig = self::service(Environment::class);
         $twig->setLoader(new ChainLoader([
-            new ArrayLoader(['perso/nav.html.twig' => '<a class="local-link" href="#">{{ route }}</a>']),
+            new ArrayLoader(['local/nav.html.twig' => '<a class="local-link" href="#">{{ route }}</a>']),
             $twig->getLoader(),
         ]));
 
-        $crawler = $client->request('GET', '/suivi/deliveries');
+        $crawler = $client->request('GET', '/deliveries');
 
         self::assertResponseIsSuccessful();
         self::assertSame(['Livraisons', 'app_deliveries', 'Réglages'], $crawler->filter('nav > a')->slice(6, 3)->each(static fn ($link): string => $link->text()));

@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "b37a0f3c4df392214ec12a88dc6a05ba",
+    "content-hash": "7ba33c5874d8b2a2658c6996aea7dd2d",
     "packages": [
         {
             "name": "ogmdev/castor-devtools",
-            "version": "v0.5.3",
+            "version": "v0.5.5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/ogmdev/castor-devtools.git",
-                "reference": "ab4fcd4561e17502c4f2ca32d1da877d70d698d0"
+                "reference": "8c2eb6947a8794199d34597562eb960fbf662c27"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/ogmdev/castor-devtools/zipball/ab4fcd4561e17502c4f2ca32d1da877d70d698d0",
-                "reference": "ab4fcd4561e17502c4f2ca32d1da877d70d698d0",
+                "url": "https://api.github.com/repos/ogmdev/castor-devtools/zipball/8c2eb6947a8794199d34597562eb960fbf662c27",
+                "reference": "8c2eb6947a8794199d34597562eb960fbf662c27",
                 "shasum": ""
             },
             "require": {
@@ -59,10 +59,9 @@
             ],
             "support": {
                 "issues": "https://github.com/ogmdev/castor-devtools/issues",
-                "source": "https://github.com/ogmdev/castor-devtools/tree/v0.5.3"
+                "source": "https://github.com/ogmdev/castor-devtools/tree/v0.5.5"
             },
-            "time": "2026-12-11T22:16:49+00:00",
-            "published-time": "2026-12-11T22:18:35+00:00"
+            "time": "2026-12-19T15:40:24+00:00"
         }
     ],
     "packages-dev": [],
@@ -73,5 +72,5 @@
     "prefer-lowest": false,
     "platform": {},
     "platform-dev": {},
-    "plugin-api-version": "2.11.0"
+    "plugin-api-version": "2.9.0"
 }

@@ -11,7 +11,7 @@ final class Gaps
     /**
      * @param list<?\DateTimeImmutable> $timestamps
      *
-     * @return list<array{start: string, end: string, minutes: int}>
+     * @return list<Gap>
      */
     public static function forDay(array $timestamps, \DateTimeImmutable $start, \DateTimeImmutable $end, \DateTimeZone $timezone): array
     {
@@ -27,11 +27,7 @@ final class Gaps
                 $a = min(self::minute($instant), $end);
                 $duration = intdiv($a->getTimestamp() - $from->getTimestamp(), 60);
                 if ($minutes >= self::MINIMUM_MINUTES && $duration > 0) {
-                    $gaps[] = [
-                        'start' => $from->setTimezone($timezone)->format('H:i'),
-                        'end' => $a->setTimezone($timezone)->format('H:i'),
-                        'minutes' => $duration,
-                    ];
+                    $gaps[] = new Gap($from->setTimezone($timezone)->format('H:i'), $a->setTimezone($timezone)->format('H:i'), $duration);
                 }
             }
             $previous = $instant;

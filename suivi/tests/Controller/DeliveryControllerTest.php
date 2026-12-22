@@ -30,7 +30,7 @@ final class DeliveryControllerTest extends WebTestCase
 
     public function testWithoutDeliveryThePageSaysSo(): void
     {
-        $this->client->request('GET', '/suivi/');
+        $this->client->request('GET', '/');
         $this->client->clickLink('Livraisons');
 
         self::assertResponseIsSuccessful();
@@ -39,7 +39,7 @@ final class DeliveryControllerTest extends WebTestCase
 
     public function testANewDeliveryIsDatedWithTheLocalDay(): void
     {
-        $this->client->request('GET', '/suivi/deliveries/new');
+        $this->client->request('GET', '/deliveries/new');
 
         $today = new \DateTimeImmutable('now', new \DateTimeZone('Europe/Paris'))->format('Y-m-d');
         self::assertInputValueSame('delivery[date]', $today);
@@ -48,7 +48,7 @@ final class DeliveryControllerTest extends WebTestCase
     public function testADeliveryIsEnteredThenCountsInTheSummary(): void
     {
         $this->enter('2020-01-15', '5000', '250.50', '30', '0', 'Silo vide');
-        self::assertResponseRedirects('/suivi/deliveries');
+        self::assertResponseRedirects('/deliveries');
         $crawler = $this->client->followRedirect();
         self::assertSelectorTextContains('.flash', 'Livraison ajoutée.');
         self::assertSelectorTextContains('.empty', 'La consommation se calculera à la prochaine livraison');
@@ -100,7 +100,7 @@ final class DeliveryControllerTest extends WebTestCase
         self::assertResponseStatusCodeSame(422);
         self::assertSelectorTextContains('body', 'Cette livraison est déjà enregistrée');
 
-        $crawler = $this->client->request('GET', '/suivi/deliveries');
+        $crawler = $this->client->request('GET', '/deliveries');
         self::assertCount(1, $crawler->filter('table.deliveries tbody tr'));
     }
 
@@ -116,7 +116,7 @@ final class DeliveryControllerTest extends WebTestCase
         self::assertCount(1, self::service(DeliveryRepository::class)->chronological());
 
         $this->client->submitForm('Supprimer');
-        self::assertResponseRedirects('/suivi/deliveries');
+        self::assertResponseRedirects('/deliveries');
         $this->client->followRedirect();
 
         self::assertSelectorTextContains('.flash', 'Livraison supprimée.');
@@ -129,7 +129,7 @@ final class DeliveryControllerTest extends WebTestCase
         $this->client->followRedirect();
         $id = self::service(DeliveryRepository::class)->chronological()[0]->getId();
 
-        $this->client->request('POST', \sprintf('/suivi/deliveries/%d/delete', $id), ['_token' => 'faux']);
+        $this->client->request('POST', \sprintf('/deliveries/%d/delete', $id), ['_token' => 'faux']);
 
         self::assertResponseStatusCodeSame(422);
         self::assertSelectorTextContains('.empty', 'La confirmation a expiré');
@@ -146,7 +146,7 @@ final class DeliveryControllerTest extends WebTestCase
         self::assertInputValueSame('delivery[date]', '2020-01-15');
         self::assertInputValueSame('delivery[pricePerTonneCents]', '250.00');
         $this->client->submitForm('Enregistrer', ['delivery[remainingKg]' => '0']);
-        self::assertResponseRedirects('/suivi/deliveries');
+        self::assertResponseRedirects('/deliveries');
 
         $deliveries = self::service(DeliveryRepository::class)->chronological();
         self::assertCount(1, $deliveries);
@@ -158,8 +158,8 @@ final class DeliveryControllerTest extends WebTestCase
         $this->enter('2020-01-15', '-5', '250', '', '-1', '');
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSelectorTextContains('body', 'La masse livrée doit être positive.');
-        self::assertSelectorTextContains('body', 'Le reste ne peut pas être négatif.');
+        self::assertSelectorTextContains('body', 'Cette valeur doit être strictement positive.');
+        self::assertSelectorTextContains('body', 'Cette valeur doit être supérieure ou égale à zéro.');
         self::assertSame([], self::service(DeliveryRepository::class)->chronological());
     }
 
@@ -168,13 +168,13 @@ final class DeliveryControllerTest extends WebTestCase
         $timezone = $_SERVER['TOUCH_TIMEZONE'] ?? null;
         self::assertIsString($timezone);
         $today = new \DateTimeImmutable('now', new \DateTimeZone($timezone))->format('Y-m-d');
-        $this->client->request('GET', '/suivi/deliveries/silo');
+        $this->client->request('GET', '/deliveries/silo');
         $this->client->submitForm('Enregistrer', [
             'silo_check[date]' => $today,
             'silo_check[remainingKg]' => '1200',
             'silo_check[comment]' => 'Pesée du soir',
         ]);
-        self::assertResponseRedirects('/suivi/deliveries#stock');
+        self::assertResponseRedirects('/deliveries#stock');
 
         $siloChecks = self::service(SiloCheckRepository::class)->chronological();
         self::assertCount(1, $siloChecks);
@@ -188,7 +188,7 @@ final class DeliveryControllerTest extends WebTestCase
 
     private function enter(string $date, string $mass, string $price, string $fees, string $remaining, string $comment): void
     {
-        $this->client->request('GET', '/suivi/deliveries/new');
+        $this->client->request('GET', '/deliveries/new');
         $this->client->submitForm('Enregistrer', [
             'delivery[date]' => $date,
             'delivery[massKg]' => $mass,

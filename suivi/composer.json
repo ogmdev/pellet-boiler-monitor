@@ -17,6 +17,7 @@
         "symfony/asset-mapper": "8.2.*",
         "symfony/clock": "8.2.*",
         "symfony/console": "8.2.*",
+        "symfony/doctrine-messenger": "8.2.*",
         "symfony/dotenv": "8.2.*",
         "symfony/filesystem": "8.2.*",
         "symfony/flex": "^2.12",
@@ -33,13 +34,14 @@
         "symfony/security-bundle": "8.2.*",
         "symfony/security-csrf": "8.2.*",
         "symfony/stimulus-bundle": "^3.9",
+        "symfony/translation": "8.2.*",
         "symfony/twig-bundle": "8.2.*",
         "symfony/ux-chartjs": "^3.9",
         "symfony/validator": "8.2.*",
         "symfony/yaml": "8.2.*",
-        "twig/extra-bundle": "^3.31",
-        "twig/intl-extra": "^3.31",
-        "twig/twig": "^3.31.1"
+        "twig/extra-bundle": "^3.32",
+        "twig/intl-extra": "^3.32",
+        "twig/twig": "^3.32.1"
     },
     "config": {
         "allow-plugins": {

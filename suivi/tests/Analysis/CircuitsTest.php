@@ -8,6 +8,7 @@ use App\Analysis\Circuits;
 use App\Analysis\FlowLimits;
 use App\Analysis\Minute;
 use App\Entity\Reading;
+use App\Touch\ReadValue;
 use PHPUnit\Framework\TestCase;
 
 final class CircuitsTest extends TestCase
@@ -21,15 +22,15 @@ final class CircuitsTest extends TestCase
             [false, 50.0, 29.0],
         ]), FlowLimits::none());
 
-        self::assertSame(3, $summary[1]['pumpMinutes']);
-        self::assertSame(29.0, $summary[1]['averageSetpoint']);
-        self::assertSame(30.2, $summary[1]['averageFlow']);
-        self::assertSame(1.2, $summary[1]['averageDeviation']);
-        self::assertSame(0.667, $summary[1]['onTargetShare']);
-        self::assertNull($summary[1]['minutesAtMinimum']);
-        self::assertSame(0, $summary[1]['boundedMinutes']);
-        self::assertSame(0, $summary[2]['pumpMinutes']);
-        self::assertNull($summary[2]['averageDeviation']);
+        self::assertSame(3, $summary[1]->pumpMinutes);
+        self::assertSame(29.0, $summary[1]->averageSetpoint);
+        self::assertSame(30.2, $summary[1]->averageFlow);
+        self::assertSame(1.2, $summary[1]->averageDeviation);
+        self::assertSame(0.667, $summary[1]->onTargetShare);
+        self::assertNull($summary[1]->minutesAtMinimum);
+        self::assertSame(0, $summary[1]->boundedMinutes);
+        self::assertSame(0, $summary[2]->pumpMinutes);
+        self::assertNull($summary[2]->averageDeviation);
     }
 
     public function testASetpointStuckAtTheMinimumIsJudgedWithTheSettingOfTheTime(): void
@@ -43,9 +44,9 @@ final class CircuitsTest extends TestCase
 
         $summary = Circuits::summary($measurements, $limits);
 
-        self::assertSame(2, $summary[1]['minutesAtMinimum']);
-        self::assertSame(4, $summary[1]['boundedMinutes']);
-        self::assertSame(0, $summary[1]['minutesAtMaximum']);
+        self::assertSame(2, $summary[1]->minutesAtMinimum);
+        self::assertSame(4, $summary[1]->boundedMinutes);
+        self::assertSame(0, $summary[1]->minutesAtMaximum);
         self::assertNull(FlowLimits::from([$this->reading('2026-11-14 10:07', 25.0, 70.0)])->at(1, new \DateTimeImmutable('2026-11-14 09:00', new \DateTimeZone('UTC'))));
     }
 
@@ -70,8 +71,8 @@ final class CircuitsTest extends TestCase
     private function reading(string $recordedAt, float $minimum, float $maximum): Reading
     {
         return new Reading(new \DateTimeImmutable($recordedAt, new \DateTimeZone('UTC')), [
-            'CAPPL:LOCAL.hk[0].vorlauftemp_min' => ['label' => 'Départ minimum', 'value' => $minimum, 'display' => ''],
-            'CAPPL:LOCAL.hk[0].vorlauftemp_max' => ['label' => 'Départ maximum', 'value' => $maximum, 'display' => ''],
+            'CAPPL:LOCAL.hk[0].vorlauftemp_min' => new ReadValue($minimum),
+            'CAPPL:LOCAL.hk[0].vorlauftemp_max' => new ReadValue($maximum),
         ]);
     }
 }

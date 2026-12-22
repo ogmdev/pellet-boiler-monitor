@@ -8,7 +8,9 @@ use App\Analysis\Recalculation;
 use App\Entity\ImportedLogfile;
 use App\Repository\ImportedLogfileRepository;
 use App\Repository\MeasurementRepository;
+use App\Touch\BoilerTimezone;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Filesystem;
 
@@ -25,8 +27,8 @@ final readonly class LogfileImporter
         private Filesystem $filesystem,
         #[Autowire('%env(resolve:LOGFILES_DIR)%')]
         private string $directory,
-        #[Autowire(env: 'TOUCH_TIMEZONE')]
-        private string $timezone,
+        private BoilerTimezone $timezone,
+        private ClockInterface $clock,
     ) {
     }
 
@@ -51,7 +53,7 @@ final readonly class LogfileImporter
         $previous = $this->measurements->lastRecordedBefore($start);
         $this->recalculation->recalculate(min($start->modify('-1 day'), $previous ?? $start), $end->modify('-1 second'));
 
-        $now = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
+        $now = $this->clock->withTimeZone('UTC')->now();
         if (null === $file) {
             $this->entityManager->persist(new ImportedLogfile($name, \strlen($content), $hash, \count($rows), $now));
         } else {
@@ -64,7 +66,7 @@ final readonly class LogfileImporter
 
     private function day(string $name): \DateTimeImmutable
     {
-        $day = \DateTimeImmutable::createFromFormat('!Ymd', substr($name, 6, 8), new \DateTimeZone($this->timezone));
+        $day = \DateTimeImmutable::createFromFormat('!Ymd', substr($name, 6, 8), $this->timezone);
         if (false === $day) {
             throw new UnreadableLogfileException(\sprintf('Nom de journal inattendu : %s.', $name));
         }

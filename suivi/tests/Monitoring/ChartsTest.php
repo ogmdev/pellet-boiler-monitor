@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Tests\Monitoring;
 
+use App\Analysis\DaySummary;
 use App\Analysis\Phase;
 use App\Entity\Day;
 use App\Monitoring\Charts;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Translation\IdentityTranslator;
 use Symfony\UX\Chartjs\Builder\ChartBuilder;
 use Symfony\UX\Chartjs\Model\Chart;
 
@@ -42,7 +44,7 @@ final class ChartsTest extends TestCase
 
     public function testTheAugerStacksByPhaseAndRelatesToDegreeDaysOfCompleteDays(): void
     {
-        $charts = new Charts(new ChartBuilder())->perDay([
+        $charts = new Charts(new ChartBuilder(), new IdentityTranslator())->perDay([
             $this->day('2026-10-25', 1497, 12.5, 8.0, 17.0, 18, 362, 1071.4, 3376.8, 137.7),
             $this->day('2026-10-26', 1437, 13.2, 9.0, 18.0, 23, 360, 1842.9, 2970.3, 115.7),
             $this->day('2026-10-28', 1330, 15.1, 10.0, 20.0, 16, 310, 1200.0, 2831.4, 65.4),
@@ -55,9 +57,9 @@ final class ChartsTest extends TestCase
         self::assertSame([0.0, 0.0, null, 0.0], $end['data']);
 
         $scatter = ChartSeries::from($charts['augerByDegreeDays']);
-        self::assertSame('Avant le dernier réglage', $scatter[0]['label']);
+        self::assertSame('chart.before_last_setting', $scatter[0]['label']);
         self::assertSame([['x' => 5.7, 'y' => 4448.0]], $scatter[0]['data']);
-        self::assertSame('Depuis le dernier réglage', $scatter[1]['label']);
+        self::assertSame('chart.since_last_setting', $scatter[1]['label']);
         self::assertSame([['x' => 4.8, 'y' => 4813.0]], $scatter[1]['data']);
     }
 
@@ -80,7 +82,7 @@ final class ChartsTest extends TestCase
         ThemeColors::assertDefinedInEveryTheme(
             [
                 ...array_values($this->perDay([$this->day('2026-10-20', 1440, 5.0, 1.0, 9.0, 4, 62), $this->day('2026-10-21', 600, 6.0, 3.0, 8.0)])),
-                ...array_values(new Charts(new ChartBuilder())->forDay([], new \DateTimeZone('UTC'))),
+                ...array_values(new Charts(new ChartBuilder(), new IdentityTranslator())->forDay([], new \DateTimeZone('UTC'))),
             ],
             array_map(static fn (Phase $phase): string => $phase->color(), Phase::cases()),
         );
@@ -88,7 +90,7 @@ final class ChartsTest extends TestCase
 
     public function testAChartBuiltFromOutsideKeepsTheThemeUnderItsOwnOptions(): void
     {
-        $chart = new Charts(new ChartBuilder())->chart(Chart::TYPE_LINE, ['2021'], [], [
+        $chart = new Charts(new ChartBuilder(), new IdentityTranslator())->chart(Chart::TYPE_LINE, ['2021'], [], [
             'scales' => ['y' => ['beginAtZero' => true]],
         ]);
 
@@ -104,36 +106,36 @@ final class ChartsTest extends TestCase
      */
     private function perDay(array $days): array
     {
-        return new Charts(new ChartBuilder())->perDay($days, null);
+        return new Charts(new ChartBuilder(), new IdentityTranslator())->perDay($days, null);
     }
 
     private function day(string $date, int $minutes, float $average, float $minimum, float $maximum, int $starts = 0, int $combustion = 0, float $ignitionAuger = 0.0, float $combustionAuger = 0.0, ?float $degreeHours = null): Day
     {
         $day = new Day(new \DateTimeImmutable($date));
-        $day->update([
-            'minutes' => $minutes,
-            'outdoorTemperatureAverage' => $average,
-            'outdoorTemperatureMin' => $minimum,
-            'outdoorTemperatureMax' => $maximum,
-            'boilerTemperatureAverage' => null,
-            'starts' => $starts,
-            'ignitionMinutes' => 0,
-            'combustionMinutes' => $combustion,
-            'burnoutMinutes' => 0,
-            'circuitPumpMinutes' => 0,
-            'dhwPumpMinutes' => 0,
-            'totalAuger' => $ignitionAuger + $combustionAuger,
-            'ignitionAuger' => $ignitionAuger,
-            'combustionAuger' => $combustionAuger,
-            'burnoutAuger' => 0.0,
-            'degreeHours' => $degreeHours,
-            'dhwCharges' => 0,
-            'dhwStarts' => 0,
-            'dhwTemperatureMin' => null,
-            'dhwTemperatureMax' => null,
-            'combustionDraught' => null,
-            'combustionDraughtSetpoint' => null,
-        ]);
+        $day->update(new DaySummary(
+            minutes: $minutes,
+            outdoorTemperatureAverage: $average,
+            outdoorTemperatureMin: $minimum,
+            outdoorTemperatureMax: $maximum,
+            boilerTemperatureAverage: null,
+            starts: $starts,
+            ignitionMinutes: 0,
+            combustionMinutes: $combustion,
+            burnoutMinutes: 0,
+            circuitPumpMinutes: 0,
+            dhwPumpMinutes: 0,
+            totalAuger: $ignitionAuger + $combustionAuger,
+            ignitionAuger: $ignitionAuger,
+            combustionAuger: $combustionAuger,
+            burnoutAuger: 0.0,
+            degreeHours: $degreeHours,
+            dhwCharges: 0,
+            dhwStarts: 0,
+            dhwTemperatureMin: null,
+            dhwTemperatureMax: null,
+            combustionDraught: null,
+            combustionDraughtSetpoint: null,
+        ));
 
         return $day;
     }

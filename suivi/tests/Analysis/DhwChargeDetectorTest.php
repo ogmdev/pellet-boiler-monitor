@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Analysis;
 
 use App\Analysis\DhwChargeDetector;
+use App\Analysis\DhwChargeRelation;
 use App\Analysis\Minute;
 use App\Analysis\Phase;
 use PHPUnit\Framework\TestCase;
@@ -19,7 +20,7 @@ final class DhwChargeDetectorTest extends TestCase
         self::assertSame(3, $charges[0]->getMinutes());
         self::assertSame(Phase::Combustion, $charges[0]->getStartPhase());
         self::assertSame(0, $charges[0]->getStarts());
-        self::assertSame('Pendant un cycle', $charges[0]->getRelation());
+        self::assertSame(DhwChargeRelation::DuringCycle, $charges[0]->getRelation());
     }
 
     public function testAStartDuringTheChargeIsAttributedToIt(): void
@@ -28,7 +29,7 @@ final class DhwChargeDetectorTest extends TestCase
 
         self::assertSame(Phase::Off, $charges[0]->getStartPhase());
         self::assertSame(1, $charges[0]->getStarts());
-        self::assertSame('Démarrage provoqué', $charges[0]->getRelation());
+        self::assertSame(DhwChargeRelation::StartCaused, $charges[0]->getRelation());
     }
 
     public function testAStartDuringTheDemandBeforeThePumpIsAttributedToIt(): void
@@ -41,7 +42,7 @@ final class DhwChargeDetectorTest extends TestCase
         self::assertSame('2026-11-03 00:06', $charge->getStartedAt()->format('Y-m-d H:i'));
         self::assertSame(Phase::Off, $charge->getStartPhase());
         self::assertSame(1, $charge->getStarts());
-        self::assertSame('Démarrage provoqué', $charge->getRelation());
+        self::assertSame(DhwChargeRelation::StartCaused, $charge->getRelation());
     }
 
     public function testABurnerAlreadyRunningBeforeTheDemandCountsNoStart(): void
@@ -52,7 +53,7 @@ final class DhwChargeDetectorTest extends TestCase
 
         self::assertSame(Phase::Ignition, $charge->getStartPhase());
         self::assertSame(0, $charge->getStarts());
-        self::assertSame('Pendant un cycle', $charge->getRelation());
+        self::assertSame(DhwChargeRelation::DuringCycle, $charge->getRelation());
     }
 
     public function testTheDemandGoesBackAtMostThirtyMinutesBeforeThePump(): void
@@ -121,7 +122,7 @@ final class DhwChargeDetectorTest extends TestCase
     {
         $charges = new DhwChargeDetector()->detect($this->measurements([99, 99, 99], [0, 1, 0]));
 
-        self::assertSame('Sans brûleur', $charges[0]->getRelation());
+        self::assertSame(DhwChargeRelation::WithoutBurner, $charges[0]->getRelation());
     }
 
     public function testAChargeAlreadyRunningAtTheStartIsIgnoredAndOneRunningAtTheEndIsKept(): void

@@ -9,6 +9,7 @@ use App\Tests\ServiceAccess;
 use App\Tests\SignedIn;
 use App\Tests\TestFixtures;
 use App\Tests\Touch\SimulatedBoiler;
+use App\Touch\ReadValue;
 use App\Touch\TouchVariables;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Cache\CacheItemPoolInterface;
@@ -38,7 +39,7 @@ final class LiveControllerTest extends WebTestCase
 
     public function testThePageReadsTheBoilerLiveAndIsInTheMenu(): void
     {
-        $this->client->request('GET', '/suivi/');
+        $this->client->request('GET', '/');
         $crawler = $this->client->clickLink('Maintenant');
 
         self::assertResponseIsSuccessful();
@@ -57,9 +58,9 @@ final class LiveControllerTest extends WebTestCase
 
     public function testARecentReadIsReusedWithoutRereadingTheBoiler(): void
     {
-        $this->client->request('GET', '/suivi/live');
+        $this->client->request('GET', '/live');
         $this->boiler->variables['CAPPL:FA[0].L_kesseltemperatur'][0] = '800';
-        $this->client->request('GET', '/suivi/live');
+        $this->client->request('GET', '/live');
 
         self::assertSelectorTextContains('.tiles', '76,5 °C');
         self::assertSelectorTextNotContains('.tiles', '80,0 °C');
@@ -67,9 +68,9 @@ final class LiveControllerTest extends WebTestCase
 
     public function testAnExpiredReadReusesTheTouchSession(): void
     {
-        $this->client->request('GET', '/suivi/live');
+        $this->client->request('GET', '/live');
         self::service(CacheItemPoolInterface::class)->deleteItem('live_reading');
-        $this->client->request('GET', '/suivi/live');
+        $this->client->request('GET', '/live');
 
         self::assertSelectorTextContains('.subtitle', 'Lu sur la chaudière à');
         self::assertSame(1, $this->boiler->connections);
@@ -84,19 +85,19 @@ final class LiveControllerTest extends WebTestCase
         self::signIn($this->client);
 
         try {
-            $this->client->request('GET', '/suivi/live');
+            $this->client->request('GET', '/live');
             self::assertResponseIsSuccessful();
             self::assertSelectorTextContains('.empty', 'aucun relevé');
 
             $entityManager = self::service(EntityManagerInterface::class);
             $entityManager->persist(new Reading(new \DateTimeImmutable('2026-10-31 08:00', new \DateTimeZone('UTC')), [
-                TouchVariables::BOILER_TEMPERATURE => ['label' => 'Chaudière · Température', 'value' => 71.0, 'display' => '71,0 °C'],
-                'CAPPL:LOCAL.hk[0].heizgrenze_heizen' => ['label' => 'Limite de chauffe', 'value' => 16.0, 'display' => '16,0 °C'],
-                TouchVariables::CLOCK => ['label' => 'Horloge', 'value' => 1793433600.0, 'display' => '1 793 433 600'],
+                TouchVariables::BOILER_TEMPERATURE => new ReadValue(71.0, '°C', 1),
+                'CAPPL:LOCAL.hk[0].heizgrenze_heizen' => new ReadValue(16.0, '°C', 1),
+                TouchVariables::CLOCK => new ReadValue(1793433600.0),
             ]));
             $entityManager->flush();
 
-            $crawler = $this->client->request('GET', '/suivi/live');
+            $crawler = $this->client->request('GET', '/live');
             self::assertResponseIsSuccessful();
             self::assertSelectorTextContains('.subtitle', 'Lecture directe indisponible : dernier relevé enregistré, du 31/10/2026');
             self::assertSame(['71,0 °C'], $crawler->filter('.tile .value')->each(static fn ($value): string => $value->text()));
@@ -115,8 +116,8 @@ final class LiveControllerTest extends WebTestCase
         $this->boiler = self::service(SimulatedBoiler::class);
 
         try {
-            $this->client->request('GET', '/suivi/live');
-            $this->client->request('GET', '/suivi/live');
+            $this->client->request('GET', '/live');
+            $this->client->request('GET', '/live');
 
             self::assertSelectorTextContains('.empty', 'Lecture directe indisponible');
             self::assertSame(1, $this->boiler->connections);
@@ -129,7 +130,7 @@ final class LiveControllerTest extends WebTestCase
     {
         $this->boiler->variables = [];
 
-        $this->client->request('GET', '/suivi/live');
+        $this->client->request('GET', '/live');
 
         self::assertSelectorTextContains('.empty', 'Lecture directe indisponible');
     }
@@ -140,14 +141,14 @@ final class LiveControllerTest extends WebTestCase
         self::assertTrue($lock->acquire(false));
 
         try {
-            $this->client->request('GET', '/suivi/live');
+            $this->client->request('GET', '/live');
             self::assertSelectorTextContains('.empty', 'Lecture directe indisponible');
             self::assertSame(0, $this->boiler->connections);
         } finally {
             $lock->release();
         }
 
-        $this->client->request('GET', '/suivi/live');
+        $this->client->request('GET', '/live');
         self::assertSelectorTextContains('.subtitle', 'Lu sur la chaudière à');
     }
 }

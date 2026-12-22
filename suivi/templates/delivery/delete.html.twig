@@ -1,17 +1,17 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Supprimer la livraison{% endblock %}
+{% block title %}{{ 'delivery.delete.title'|trans }}{% endblock %}
 
 {% block body %}
-    <h1>Supprimer la livraison</h1>
-    <p class="subtitle">Livraison du {{ delivery.date|date('d/m/Y', false) }} : {{ delivery.massKg|number_format(0, ',', ' ') }} kg pour {{ (delivery.costCents / 100)|number_format(2, ',', ' ') }} €. La suppression est définitive.</p>
+    <h1>{{ 'delivery.delete.title'|trans }}</h1>
+    <p class="subtitle">{{ 'delivery.delete.subtitle'|trans({date: delivery.date|date('d/m/Y', false), mass: delivery.massKg|number_format, cost: (delivery.costCents / 100)|number_format(2)}) }}</p>
     {{ include('security/_admin_required.html.twig') }}
     {% if expired %}
-        <p class="empty">La confirmation a expiré : confirmez de nouveau.</p>
+        <p class="empty">{{ 'delivery.delete.expired'|trans }}</p>
     {% endif %}
     <form method="post" action="{{ path('app_delivery_delete', {id: delivery.id}) }}">
         <input type="hidden" name="_token" value="{{ csrf_token('delete-delivery-' ~ delivery.id) }}">
-        <button class="button danger" type="submit">Supprimer</button>
-        <a href="{{ path('app_delivery_edit', {id: delivery.id}) }}">Annuler</a>
+        <button class="button danger" type="submit">{{ 'action.delete'|trans }}</button>
+        <a href="{{ path('app_delivery_edit', {id: delivery.id}) }}">{{ 'action.cancel'|trans }}</a>
     </form>
 {% endblock %}

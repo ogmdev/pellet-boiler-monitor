@@ -13,7 +13,7 @@ final class TimeSlots
     /**
      * @param list<Minute> $measurements
      *
-     * @return array<string, array{low: float, slots: list<array{start: string, end: string, setpoint: float}>}>
+     * @return array<string, DailySchedule>
      */
     public static function forDay(array $measurements, \DateTimeZone $timezone): array
     {
@@ -46,7 +46,7 @@ final class TimeSlots
             if (null !== $current) {
                 $slots[] = self::slot($current, $timezone);
             }
-            $result[$key] = ['low' => $low, 'slots' => $slots];
+            $result[$key] = new DailySchedule($low, $slots);
         }
 
         return $result;
@@ -65,36 +65,14 @@ final class TimeSlots
     }
 
     /**
-     * @param array{low: float, slots: list<array{start: string, end: string, setpoint: float}>} $schedule
-     */
-    public static function describe(array $schedule): string
-    {
-        if ([] === $schedule['slots']) {
-            return \sprintf('constante à %s °C', self::formatTemperature($schedule['low']));
-        }
-
-        return implode(', ', array_map(
-            static fn (array $slot): string => \sprintf('%s–%s à %s °C', $slot['start'], $slot['end'], self::formatTemperature($slot['setpoint'])),
-            $schedule['slots'],
-        )).\sprintf(', sinon %s °C', self::formatTemperature($schedule['low']));
-    }
-
-    /**
      * @param array{start: \DateTimeImmutable, end: \DateTimeImmutable, setpoint: float} $current
-     *
-     * @return array{start: string, end: string, setpoint: float}
      */
-    private static function slot(array $current, \DateTimeZone $timezone): array
+    private static function slot(array $current, \DateTimeZone $timezone): Slot
     {
-        return [
-            'start' => $current['start']->setTimezone($timezone)->format('H:i'),
-            'end' => $current['end']->modify('+1 minute')->setTimezone($timezone)->format('H:i'),
-            'setpoint' => $current['setpoint'],
-        ];
-    }
-
-    private static function formatTemperature(float $value): string
-    {
-        return str_replace('.', ',', (string) round($value, 1));
+        return new Slot(
+            $current['start']->setTimezone($timezone)->format('H:i'),
+            $current['end']->modify('+1 minute')->setTimezone($timezone)->format('H:i'),
+            $current['setpoint'],
+        );
     }
 }

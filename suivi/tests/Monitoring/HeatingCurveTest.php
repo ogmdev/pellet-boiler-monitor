@@ -7,6 +7,7 @@ namespace App\Tests\Monitoring;
 use App\Analysis\Minute;
 use App\Entity\Reading;
 use App\Monitoring\HeatingCurve;
+use App\Touch\ReadValue;
 use PHPUnit\Framework\TestCase;
 
 final class HeatingCurveTest extends TestCase
@@ -53,7 +54,7 @@ final class HeatingCurveTest extends TestCase
     {
         $values = [];
         foreach (['heizkurve_steigung' => 0.8, 'heizkurve_fusspunkt' => 20.0, 'raumtemp_heizen' => 18.0, 'raumtemp_absenken' => 15.5, 'vorlauftemp_min' => 23.0, 'vorlauftemp_max' => 40.0, 'heizgrenze_heizen' => 15.0, 'heizgrenze_absenken' => 6.0] as $name => $value) {
-            $values['CAPPL:LOCAL.hk[1].'.$name] = ['label' => $name, 'value' => $value, 'display' => ''];
+            $values['CAPPL:LOCAL.hk[1].'.$name] = new ReadValue($value);
         }
 
         return new Reading(new \DateTimeImmutable('2026-11-14 19:07', new \DateTimeZone('UTC')), $values);

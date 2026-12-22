@@ -14,6 +14,11 @@ final readonly class LegionellaRise
     public const int SLOPE_MINUTES = 30;
     private const float MINIMUM_SLOPE = 0.01;
 
+    public static function detectionThreshold(float $target): float
+    {
+        return min($target, self::RISE_THRESHOLD);
+    }
+
     private function __construct(
         public Day $day,
         public float $maximum,
@@ -30,7 +35,7 @@ final readonly class LegionellaRise
     /**
      * @param list<Minute> $measurements
      */
-    public static function from(Day $day, array $measurements, \DateTimeZone $timezone): ?self
+    public static function from(Day $day, array $measurements, \DateTimeZone $timezone, float $target): ?self
     {
         $points = [];
         foreach ($measurements as $measurement) {
@@ -47,12 +52,12 @@ final readonly class LegionellaRise
             if ($point['dhw'] > $peak['dhw']) {
                 $peak = $point;
             }
-            if (null === $reached && $point['dhw'] >= Day::LEGIONELLA_TEMPERATURE) {
+            if (null === $reached && $point['dhw'] >= $target) {
                 $reached = $point['recordedAt'];
             }
         }
         $maximum = $peak['dhw'];
-        if ($maximum < self::RISE_THRESHOLD) {
+        if ($maximum < self::detectionThreshold($target)) {
             return null;
         }
 
@@ -67,9 +72,9 @@ final readonly class LegionellaRise
 
         $time = $instant->setTimezone($timezone)->format('H:i');
         $slotEnd = null;
-        foreach ($day->slot('dhw')['slots'] ?? [] as $slot) {
-            if ($slot['start'] <= $time) {
-                $slotEnd = $slot['end'];
+        foreach ($day->slot('dhw')->slots ?? [] as $slot) {
+            if ($slot->start <= $time) {
+                $slotEnd = $slot->end;
             }
         }
         $reachedAt = $reached?->setTimezone($timezone)->format('H:i');
@@ -81,7 +86,7 @@ final readonly class LegionellaRise
             $reachedAt,
             $slotEnd,
             $slope,
-            null === $reached && null !== $slope && $slope >= self::MINIMUM_SLOPE ? (int) ceil(round((Day::LEGIONELLA_TEMPERATURE - $maximum) / $slope, 6)) : null,
+            null === $reached && null !== $slope && $slope >= self::MINIMUM_SLOPE ? (int) ceil(round(($target - $maximum) / $slope, 6)) : null,
             null === $reachedAt || null === $slotEnd ? null : max(0, Calc::endMinutes($slotEnd) - Calc::minutes($reachedAt)),
             \count(array_filter($points, static fn (array $point): bool => $point['dhw'] >= self::RISE_THRESHOLD)),
         );

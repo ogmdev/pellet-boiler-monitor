@@ -1,25 +1,25 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Connexion{% endblock %}
+{% block title %}{{ 'security.login.title'|trans }}{% endblock %}
 
 {% block body %}
-    <h1>Connexion</h1>
+    <h1>{{ 'security.login.title'|trans }}</h1>
     {% if error %}
-        <p class="empty">{{ error }}</p>
+        <p class="empty">{{ error.messageKey|trans(error.messageData, 'security') }}</p>
     {% endif %}
     <form method="post" action="{{ path('app_login') }}">
         <div>
-            <label for="username">Identifiant</label>
+            <label for="username">{{ 'security.login.username'|trans }}</label>
             <input type="text" id="username" name="_username" value="{{ lastUsername }}" autocomplete="username" required autofocus>
         </div>
         <div>
-            <label for="password">Mot de passe</label>
+            <label for="password">{{ 'security.login.password'|trans }}</label>
             <input type="password" id="password" name="_password" autocomplete="current-password" required>
         </div>
         <div>
-            <label><input type="checkbox" name="_remember_me"> Rester connecté sur cet appareil</label>
+            <label><input type="checkbox" name="_remember_me"> {{ 'security.login.remember_me'|trans }}</label>
         </div>
         <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
-        <button class="button" type="submit">Se connecter</button>
+        <button class="button" type="submit">{{ 'security.login.submit'|trans }}</button>
     </form>
 {% endblock %}

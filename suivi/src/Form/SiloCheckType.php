@@ -12,6 +12,8 @@ use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
+use function Symfony\Component\Translation\t;
+
 /**
  * @extends AbstractType<SiloCheckData>
  */
@@ -21,15 +23,15 @@ final class SiloCheckType extends AbstractType
     {
         $builder
             ->add('date', DateType::class, [
-                'label' => 'Date',
+                'label' => t('form.date'),
                 'widget' => 'single_text',
                 'input' => 'datetime_immutable',
             ])
             ->add('remainingKg', IntegerType::class, [
-                'label' => 'Reste estimé dans le silo (kg)',
-                'help' => 'À vue ou par pesée, le soir de préférence : la vis du jour même ne compte qu\'à partir du lendemain.',
+                'label' => t('silo_check.form.remaining'),
+                'help' => t('silo_check.form.remaining_help'),
             ])
-            ->add('comment', TextareaType::class, ['label' => 'Commentaire', 'required' => false]);
+            ->add('comment', TextareaType::class, ['label' => t('form.comment'), 'required' => false]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

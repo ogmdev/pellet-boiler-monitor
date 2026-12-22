@@ -1,16 +1,16 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ title }}{% endblock %}
+{% block title %}{{ title|trans }}{% endblock %}
 
 {% block body %}
-    <h1>{{ title }}</h1>
-    <p class="subtitle">Le reste dans le silo avant la livraison permet de calculer la consommation réelle, même estimé à vue.</p>
+    <h1>{{ title|trans }}</h1>
+    <p class="subtitle">{{ 'delivery.form.subtitle'|trans }}</p>
     {{ include('security/_admin_required.html.twig') }}
     {{ form_start(form) }}
         {{ form_widget(form) }}
-        <button class="button" type="submit">Enregistrer</button>
+        <button class="button" type="submit">{{ 'action.save'|trans }}</button>
     {{ form_end(form) }}
     {% if delivery %}
-        <p><a href="{{ path('app_delivery_delete', {id: delivery.id}) }}">Supprimer cette livraison</a></p>
+        <p><a href="{{ path('app_delivery_delete', {id: delivery.id}) }}">{{ 'delivery.form.delete'|trans }}</a></p>
     {% endif %}
 {% endblock %}

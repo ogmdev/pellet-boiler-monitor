@@ -1,10 +1,10 @@
 {% set theme = app.request.cookies.get('theme') in ['light', 'dark'] ? app.request.cookies.get('theme') : 'auto' %}
 <!DOCTYPE html>
-<html lang="fr"{% if theme != 'auto' %} data-theme="{{ theme }}"{% endif %}>
+<html lang="{{ app.locale }}"{% if theme != 'auto' %} data-theme="{{ theme }}"{% endif %}>
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>{% block title %}Suivi{% endblock %} · Chauffage</title>
+        <title>{% block title %}{{ 'app.default_title'|trans }}{% endblock %} · {{ 'app.site'|trans }}</title>
         <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>🔥</text></svg>">
         <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
         {% block javascripts %}
@@ -14,24 +14,24 @@
     <body>
         <header>
             <nav>
-                <a class="brand" href="{{ path('app_dashboard') }}">Chauffage · suivi</a>
+                <a class="brand" href="{{ path('app_dashboard') }}">{{ 'app.brand'|trans }}</a>
                 {% if app.user %}
                     {% set route = app.request.attributes.get('_route') %}
-                    <a href="{{ path('app_dashboard') }}" class="{{ route in ['app_dashboard', 'app_day'] ? 'active' }}">Tableau de bord</a>
-                    <a href="{{ path('app_live') }}" class="{{ route == 'app_live' ? 'active' }}">Maintenant</a>
-                    <a href="{{ path('app_circuits') }}" class="{{ route == 'app_circuits' ? 'active' }}">Circuits</a>
-                    <a href="{{ path('app_schedules') }}" class="{{ route == 'app_schedules' ? 'active' }}">Programmes</a>
-                    <a href="{{ path('app_dhw') }}" class="{{ route == 'app_dhw' ? 'active' }}">Eau chaude</a>
-                    <a href="{{ path('app_deliveries') }}" class="{{ route starts with 'app_deliver' ? 'active' }}">Livraisons</a>
-                    {% include 'perso/nav.html.twig' ignore missing %}
-                    <a href="{{ path('app_setting_changes') }}" class="{{ route starts with 'app_setting_change' ? 'active' }}">Réglages</a>
+                    <a href="{{ path('app_dashboard') }}" class="{{ route in ['app_dashboard', 'app_day'] ? 'active' }}">{{ 'nav.dashboard'|trans }}</a>
+                    <a href="{{ path('app_live') }}" class="{{ route == 'app_live' ? 'active' }}">{{ 'nav.live'|trans }}</a>
+                    <a href="{{ path('app_circuits') }}" class="{{ route == 'app_circuits' ? 'active' }}">{{ 'nav.circuits'|trans }}</a>
+                    <a href="{{ path('app_schedules') }}" class="{{ route == 'app_schedules' ? 'active' }}">{{ 'nav.schedules'|trans }}</a>
+                    <a href="{{ path('app_dhw') }}" class="{{ route == 'app_dhw' ? 'active' }}">{{ 'nav.dhw'|trans }}</a>
+                    <a href="{{ path('app_deliveries') }}" class="{{ route starts with 'app_deliver' ? 'active' }}">{{ 'nav.deliveries'|trans }}</a>
+                    {% include 'local/nav.html.twig' ignore missing %}
+                    <a href="{{ path('app_setting_changes') }}" class="{{ route starts with 'app_setting_change' ? 'active' }}">{{ 'nav.setting_changes'|trans }}</a>
                     {{ include('security/_logout.html.twig') }}
                 {% endif %}
                 <fieldset class="theme" data-controller="theme" data-theme-path-value="{{ path('app_dashboard') }}">
-                    <legend>Thème</legend>
-                    {% for choice, label in {auto: 'Automatique', light: 'Clair', dark: 'Sombre'} %}
-                        <label title="{{ label }}">
-                            <input type="radio" name="theme" value="{{ choice }}" aria-label="Thème {{ label|lower }}"{{ choice == theme ? ' checked' }} data-action="change->theme#choose">
+                    <legend>{{ 'theme.legend'|trans }}</legend>
+                    {% for choice, label in {auto: {title: 'theme.auto'|trans, aria: 'theme.auto_aria'|trans}, light: {title: 'theme.light'|trans, aria: 'theme.light_aria'|trans}, dark: {title: 'theme.dark'|trans, aria: 'theme.dark_aria'|trans}} %}
+                        <label title="{{ label.title }}">
+                            <input type="radio" name="theme" value="{{ choice }}" aria-label="{{ label.aria }}"{{ choice == theme ? ' checked' }} data-action="change->theme#choose">
                             {%- if choice == 'auto' -%}
                                 <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg>
                             {%- elseif choice == 'light' -%}
@@ -46,10 +46,10 @@
         </header>
         <main>
             {% for message in app.flashes('success') %}
-                <div class="flash">{{ message }}</div>
+                <div class="flash">{{ message|trans }}</div>
             {% endfor %}
             {% for message in app.flashes('error') %}
-                <div class="flash error">{{ message }}</div>
+                <div class="flash error">{{ message|trans }}</div>
             {% endfor %}
             {% block body %}{% endblock %}
         </main>

@@ -12,6 +12,8 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
+use function Symfony\Component\Translation\t;
+
 /**
  * @extends AbstractType<SettingChangeData>
  */
@@ -21,16 +23,16 @@ final class SettingChangeType extends AbstractType
     {
         $builder
             ->add('effectiveAt', DateTimeType::class, [
-                'label' => 'Date du changement',
+                'label' => t('setting_change.form.effective_at'),
                 'widget' => 'single_text',
                 'input' => 'datetime_immutable',
                 'view_timezone' => $options['timezone'],
                 'model_timezone' => 'UTC',
             ])
-            ->add('label', TextType::class, ['label' => 'Réglage', 'attr' => ['placeholder' => 'Chauffage 1 · limite de chauffe confort']])
-            ->add('oldValue', TextType::class, ['label' => 'Avant', 'required' => false])
-            ->add('newValue', TextType::class, ['label' => 'Après', 'required' => false])
-            ->add('comment', TextareaType::class, ['label' => 'Pourquoi, et ce qu\'on en attend', 'required' => false]);
+            ->add('label', TextType::class, ['label' => t('setting_change.form.label'), 'attr' => ['placeholder' => t('setting_change.form.label_placeholder')]])
+            ->add('oldValue', TextType::class, ['label' => t('setting_change.form.old_value'), 'required' => false])
+            ->add('newValue', TextType::class, ['label' => t('setting_change.form.new_value'), 'required' => false])
+            ->add('comment', TextareaType::class, ['label' => t('setting_change.form.comment'), 'required' => false]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

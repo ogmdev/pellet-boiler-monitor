@@ -9,10 +9,10 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 final class SettingChangeData
 {
-    #[Assert\NotNull(message: 'Indiquez la date du changement.')]
+    #[Assert\NotNull]
     public ?\DateTimeImmutable $effectiveAt = null;
 
-    #[Assert\NotBlank(message: 'Décrivez le réglage modifié.')]
+    #[Assert\NotBlank]
     #[Assert\Length(max: 255)]
     public ?string $label = null;
 

@@ -6,25 +6,15 @@ namespace App\Tests\Migrations;
 
 use App\Migrations\Version20261114184731;
 use App\Migrations\Version20261127120000;
-use Doctrine\DBAL\Connection;
-use Doctrine\DBAL\DriverManager;
-use Doctrine\Migrations\Configuration\Connection\ExistingConnection;
-use Doctrine\Migrations\Configuration\Migration\ConfigurationArray;
-use Doctrine\Migrations\DependencyFactory;
-use Doctrine\Migrations\MigratorConfiguration;
-use Doctrine\Migrations\Version\Version;
-use PHPUnit\Framework\TestCase;
 
-final class Version20261127120000Test extends TestCase
+final class Version20261127120000Test extends MigrationTestCase
 {
     private const string FRENCH_SCHEMA = Version20261114184731::class;
     private const string ENGLISH_SCHEMA = Version20261127120000::class;
 
-    private Connection $connection;
-
     protected function setUp(): void
     {
-        $this->connection = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+        parent::setUp();
         $this->migrateTo(self::FRENCH_SCHEMA);
         $this->insert('jour', [
             'date' => '2026-11-01',
@@ -76,74 +66,5 @@ final class Version20261127120000Test extends TestCase
         $this->migrateTo(self::FRENCH_SCHEMA);
 
         self::assertSame($before, $this->dump(['jour', 'releve', 'charge_ecs', 'reglage']));
-    }
-
-    private function migrateTo(string $version): void
-    {
-        $migrations = DependencyFactory::fromConnection(
-            new ConfigurationArray(['migrations_paths' => ['App\Migrations' => \dirname(__DIR__, 2).'/src/Migrations']]),
-            new ExistingConnection($this->connection),
-        );
-        $migrations->getMetadataStorage()->ensureInitialized();
-        $plan = $migrations->getMigrationPlanCalculator()->getPlanUntilVersion(new Version($version));
-        $migrations->getMigrator()->migrate($plan, new MigratorConfiguration());
-    }
-
-    /**
-     * @param array<string, string> $values
-     */
-    private function insert(string $table, array $values): void
-    {
-        $required = $this->connection->fetchAllKeyValue('SELECT name, type FROM pragma_table_info(?) WHERE "notnull" = 1 AND dflt_value IS NULL AND pk = 0', [$table]);
-        foreach ($required as $name => $type) {
-            if (!\is_string($name) || !\is_string($type) || isset($values[$name])) {
-                continue;
-            }
-            $values[$name] = match (true) {
-                str_contains($type, 'DATE') => '2026-11-01 00:00:00',
-                str_contains($type, 'CHAR'), str_contains($type, 'CLOB') => '',
-                default => '0',
-            };
-        }
-        $this->connection->insert($table, $values);
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function row(string $sql): array
-    {
-        $row = $this->connection->fetchAssociative($sql);
-        self::assertIsArray($row);
-
-        return $row;
-    }
-
-    /**
-     * @param list<string> $tables
-     *
-     * @return array<string, list<array<string, mixed>>>
-     */
-    private function dump(array $tables): array
-    {
-        $rows = [];
-        foreach ($tables as $table) {
-            $rows[$table] = $this->connection->fetchAllAssociative(\sprintf('SELECT * FROM %s', $table));
-        }
-
-        return $rows;
-    }
-
-    /**
-     * @param array<mixed> $value
-     */
-    private function json(array $value): string
-    {
-        return json_encode($value, \JSON_THROW_ON_ERROR | \JSON_PRESERVE_ZERO_FRACTION);
-    }
-
-    private function decoded(mixed $json): mixed
-    {
-        return json_decode(\is_string($json) ? $json : '', true, flags: \JSON_THROW_ON_ERROR);
     }
 }

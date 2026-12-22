@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use App\Analysis\CircuitSummary;
+use App\Analysis\DailySchedule;
+use App\Analysis\DaySummary;
+use App\Analysis\Gap;
+use App\Analysis\Slot;
 use App\Repository\DayRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
@@ -14,7 +19,6 @@ class Day
     public const int FULL_DAY_MINUTES = 1380;
     public const float MINIMUM_DEGREE_DAYS = 1.0;
     public const int MINIMUM_PUMP_MINUTES = 60;
-    public const float LEGIONELLA_TEMPERATURE = 65.0;
 
     #[ORM\Id]
     #[ORM\Column(length: 10)]
@@ -110,44 +114,54 @@ class Day
     }
 
     /**
-     * @param array{minutes: int, outdoorTemperatureAverage: ?float, outdoorTemperatureMin: ?float, outdoorTemperatureMax: ?float, boilerTemperatureAverage: ?float, starts: int, ignitionMinutes: int, combustionMinutes: int, burnoutMinutes: int, circuitPumpMinutes: int, dhwPumpMinutes: int, totalAuger: float, ignitionAuger: float, combustionAuger: float, burnoutAuger: float, degreeHours: ?float, dhwCharges: int, dhwStarts: int, dhwTemperatureMin: ?float, dhwTemperatureMax: ?float, combustionDraught: ?float, combustionDraughtSetpoint: ?float} $summary
+     * @param list<self> $days
+     *
+     * @return array<string, self>
      */
-    public function update(array $summary): void
+    public static function indexedByDate(array $days): array
     {
-        $this->minutes = $summary['minutes'];
-        $this->outdoorTemperatureAverage = $summary['outdoorTemperatureAverage'];
-        $this->outdoorTemperatureMin = $summary['outdoorTemperatureMin'];
-        $this->outdoorTemperatureMax = $summary['outdoorTemperatureMax'];
-        $this->boilerTemperatureAverage = $summary['boilerTemperatureAverage'];
-        $this->starts = $summary['starts'];
-        $this->ignitionMinutes = $summary['ignitionMinutes'];
-        $this->combustionMinutes = $summary['combustionMinutes'];
-        $this->burnoutMinutes = $summary['burnoutMinutes'];
-        $this->circuitPumpMinutes = $summary['circuitPumpMinutes'];
-        $this->dhwPumpMinutes = $summary['dhwPumpMinutes'];
-        $this->totalAuger = $summary['totalAuger'];
-        $this->ignitionAuger = $summary['ignitionAuger'];
-        $this->combustionAuger = $summary['combustionAuger'];
-        $this->burnoutAuger = $summary['burnoutAuger'];
-        $this->degreeHours = $summary['degreeHours'];
-        $this->dhwCharges = $summary['dhwCharges'];
-        $this->dhwStarts = $summary['dhwStarts'];
-        $this->dhwTemperatureMin = $summary['dhwTemperatureMin'];
-        $this->dhwTemperatureMax = $summary['dhwTemperatureMax'];
-        $this->combustionDraught = $summary['combustionDraught'];
-        $this->combustionDraughtSetpoint = $summary['combustionDraughtSetpoint'];
+        return array_combine(array_map(static fn (self $day): string => $day->date, $days), $days);
+    }
+
+    public function update(DaySummary $summary): void
+    {
+        $this->minutes = $summary->minutes;
+        $this->outdoorTemperatureAverage = $summary->outdoorTemperatureAverage;
+        $this->outdoorTemperatureMin = $summary->outdoorTemperatureMin;
+        $this->outdoorTemperatureMax = $summary->outdoorTemperatureMax;
+        $this->boilerTemperatureAverage = $summary->boilerTemperatureAverage;
+        $this->starts = $summary->starts;
+        $this->ignitionMinutes = $summary->ignitionMinutes;
+        $this->combustionMinutes = $summary->combustionMinutes;
+        $this->burnoutMinutes = $summary->burnoutMinutes;
+        $this->circuitPumpMinutes = $summary->circuitPumpMinutes;
+        $this->dhwPumpMinutes = $summary->dhwPumpMinutes;
+        $this->totalAuger = $summary->totalAuger;
+        $this->ignitionAuger = $summary->ignitionAuger;
+        $this->combustionAuger = $summary->combustionAuger;
+        $this->burnoutAuger = $summary->burnoutAuger;
+        $this->degreeHours = $summary->degreeHours;
+        $this->dhwCharges = $summary->dhwCharges;
+        $this->dhwStarts = $summary->dhwStarts;
+        $this->dhwTemperatureMin = $summary->dhwTemperatureMin;
+        $this->dhwTemperatureMax = $summary->dhwTemperatureMax;
+        $this->combustionDraught = $summary->combustionDraught;
+        $this->combustionDraughtSetpoint = $summary->combustionDraughtSetpoint;
     }
 
     /**
-     * @param array<int, array{pumpMinutes: int, averageSetpoint: ?float, averageFlow: ?float, averageDeviation: ?float, onTargetShare: ?float, boundedMinutes: int, minutesAtMinimum: ?int, minutesAtMaximum: ?int}> $circuits
-     * @param array<string, array{low: float, slots: list<array{start: string, end: string, setpoint: float}>}>                                                                                                       $slots
-     * @param list<array{start: string, end: string, minutes: int}>                                                                                                                                                   $gaps
+     * @param array<int, CircuitSummary>   $circuits
+     * @param array<string, DailySchedule> $schedules
+     * @param list<Gap>                    $gaps
      */
-    public function updateDetails(array $circuits, array $slots, array $gaps): void
+    public function updateDetails(array $circuits, array $schedules, array $gaps): void
     {
-        $this->circuits = $circuits;
-        $this->slots = $slots;
-        $this->gaps = $gaps;
+        $this->circuits = array_map(static fn (CircuitSummary $circuit): array => (array) $circuit, $circuits);
+        $this->slots = array_map(
+            static fn (DailySchedule $schedule): array => ['low' => $schedule->low, 'slots' => array_map(static fn (Slot $slot): array => (array) $slot, $schedule->slots)],
+            $schedules,
+        );
+        $this->gaps = array_map(static fn (Gap $gap): array => (array) $gap, $gaps);
     }
 
     public function getDate(): \DateTimeImmutable
@@ -309,9 +323,9 @@ class Day
         return $this->dhwTemperatureMax;
     }
 
-    public function getLegionellaReached(): bool
+    public function reachedDhwTemperature(float $temperature): bool
     {
-        return null !== $this->dhwTemperatureMax && $this->dhwTemperatureMax >= self::LEGIONELLA_TEMPERATURE;
+        return null !== $this->dhwTemperatureMax && $this->dhwTemperatureMax >= $temperature;
     }
 
     public function getCombustionDraught(): ?float
@@ -324,27 +338,23 @@ class Day
         return $this->combustionDraughtSetpoint;
     }
 
-    /**
-     * @return array{pumpMinutes: int, averageSetpoint: ?float, averageFlow: ?float, averageDeviation: ?float, onTargetShare: ?float, boundedMinutes: int, minutesAtMinimum: ?int, minutesAtMaximum: ?int}|null
-     */
-    public function circuit(int $number): ?array
+    public function circuit(int $number): ?CircuitSummary
     {
-        return $this->circuits[$number] ?? null;
+        return isset($this->circuits[$number]) ? new CircuitSummary(...$this->circuits[$number]) : null;
+    }
+
+    public function slot(string $series): ?DailySchedule
+    {
+        $schedule = $this->slots[$series] ?? null;
+
+        return null === $schedule ? null : new DailySchedule($schedule['low'], array_map(static fn (array $slot): Slot => new Slot(...$slot), $schedule['slots']));
     }
 
     /**
-     * @return array{low: float, slots: list<array{start: string, end: string, setpoint: float}>}|null
-     */
-    public function slot(string $series): ?array
-    {
-        return $this->slots[$series] ?? null;
-    }
-
-    /**
-     * @return list<array{start: string, end: string, minutes: int}>
+     * @return list<Gap>
      */
     public function getGaps(): array
     {
-        return $this->gaps ?? [];
+        return array_map(static fn (array $gap): Gap => new Gap(...$gap), $this->gaps ?? []);
     }
 }

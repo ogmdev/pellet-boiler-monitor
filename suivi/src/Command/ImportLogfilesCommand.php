@@ -53,7 +53,7 @@ final readonly class ImportLogfilesCommand
 
         foreach ($files as $file) {
             $result = $this->importer->import(basename($file), (string) file_get_contents($file), $force);
-            $io->writeln(\sprintf('%s : %d lignes%s', $result->name, $result->rows, $result->unchanged ? ', inchangé' : ''));
+            $io->writeln($result->describe());
         }
         $io->success(\sprintf('%d journaux traités.', \count($files)));
 

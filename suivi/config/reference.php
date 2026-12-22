@@ -208,6 +208,35 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         services?: list<scalar|Param|null>,
  *     }>,
  * }
+ * @psalm-type TranslationConfig = bool|array{
+ *     enabled?: bool|Param, // Resolved at compile time // Default: true
+ *     fallbacks?: Param|string|list<scalar|Param|null>,
+ *     logging?: bool|Param, // Resolved at compile time // Default: false
+ *     formatter?: scalar|Param|null, // Resolved at compile time // Default: "translator.formatter.default"
+ *     cache_dir?: scalar|Param|null, // Default: "%kernel.cache_dir%/translations"
+ *     default_path?: scalar|Param|null, // The default path used to load translations. // Resolved at compile time // Default: "%kernel.project_dir%/translations"
+ *     paths?: list<scalar|Param|null>,
+ *     pseudo_localization?: bool|array{
+ *         enabled?: bool|Param, // Resolved at compile time // Default: false
+ *         accents?: bool|Param, // Default: true
+ *         expansion_factor?: float|Param, // Default: 1.0
+ *         brackets?: bool|Param, // Default: true
+ *         parse_html?: bool|Param, // Default: false
+ *         localizable_html_attributes?: list<scalar|Param|null>,
+ *     },
+ *     providers?: array<array{ // Default: []
+ *         dsn?: scalar|Param|null,
+ *         domains?: array<scalar|Param|null>,
+ *         locales?: list<scalar|Param|null>,
+ *     }>,
+ *     globals?: array<Param|int|string|array{ // Default: []
+ *         value?: mixed,
+ *         message?: string|Param,
+ *         parameters?: array<scalar|Param|null>,
+ *         domain?: string|Param,
+ *         ...<string, mixed>
+ *     }>,
+ * }
  * @psalm-type LockConfig = Param|bool|string|array{
  *     enabled?: bool|Param, // Resolved at compile time // Default: true
  *     resources?: Param|string|array<Param|string|list<mixed>>,
@@ -548,7 +577,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     router?: RouterConfig,
  *     assets?: AssetConfig,
  *     asset_mapper?: AssetMapperConfig,
- *     translator?: mixed,
+ *     translator?: TranslationConfig,
  *     validation?: ValidationConfig,
  *     serializer?: mixed,
  *     property_access?: PropertyAccessConfig,
@@ -1195,6 +1224,9 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     cache?: bool|array{
  *         enabled?: bool|Param, // Resolved at compile time // Default: false
  *     },
+ *     clock?: bool|array{
+ *         enabled?: bool|Param, // Resolved at compile time // Default: false
+ *     },
  *     html?: bool|array{
  *         enabled?: bool|Param, // Resolved at compile time // Default: false
  *     },
@@ -1705,6 +1737,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     cache?: CacheConfig,
  *     asset?: AssetConfig,
  *     validation?: ValidationConfig,
+ *     translation?: TranslationConfig,
  *     lock?: LockConfig,
  *     messenger?: MessengerConfig,
  *     type_info?: TypeInfoConfig,
@@ -1730,6 +1763,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         cache?: CacheConfig,
  *         asset?: AssetConfig,
  *         validation?: ValidationConfig,
+ *         translation?: TranslationConfig,
  *         lock?: LockConfig,
  *         messenger?: MessengerConfig,
  *         type_info?: TypeInfoConfig,
@@ -1757,6 +1791,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         cache?: CacheConfig,
  *         asset?: AssetConfig,
  *         validation?: ValidationConfig,
+ *         translation?: TranslationConfig,
  *         lock?: LockConfig,
  *         messenger?: MessengerConfig,
  *         type_info?: TypeInfoConfig,
@@ -1783,6 +1818,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         cache?: CacheConfig,
  *         asset?: AssetConfig,
  *         validation?: ValidationConfig,
+ *         translation?: TranslationConfig,
  *         lock?: LockConfig,
  *         messenger?: MessengerConfig,
  *         type_info?: TypeInfoConfig,

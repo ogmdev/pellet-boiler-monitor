@@ -38,7 +38,7 @@ Messenger, Scheduler, RateLimiter, Workflow... Usually there is one, and
   symfony:console ...` with Castor, or `docker compose exec php bin/console
   ...` without it.
 - Without Castor, `docker compose up -d` serves the app on
-  `http://127.0.0.1:8000/suivi/`. Compose reads `SUIVI_PORT` from the shell,
+  `http://127.0.0.1:8000/`. Compose reads `SUIVI_PORT` from the shell,
   not from `.env.local`: `SUIVI_PORT=8080 docker compose up -d` changes the
   port.
 - Castor adds `compose.ingress.yaml` through `COMPOSE_FILE`: the app then sits

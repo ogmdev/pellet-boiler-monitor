@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Analysis;
 
-use App\Entity\Measurement;
-
 final readonly class Minute
 {
     public function __construct(
@@ -37,15 +35,11 @@ final readonly class Minute
      */
     public static function fromRow(array $row, \DateTimeZone $utc): self
     {
-        $missing = array_diff(Measurement::COLUMNS, array_keys($row));
-        if ([] !== $missing) {
-            throw new \UnexpectedValueException(\sprintf('Ligne de mesure sans les colonnes %s.', implode(', ', $missing)));
-        }
-        $recordedAt = $row['recorded_at'];
+        $recordedAt = self::column($row, 'recorded_at');
         if (!\is_string($recordedAt)) {
             throw new \UnexpectedValueException(\sprintf('Ligne de mesure à l\'horodatage invalide : %s.', get_debug_type($recordedAt)));
         }
-        $status = $row['status'];
+        $status = self::column($row, 'status');
         if (!is_numeric($status)) {
             throw new \UnexpectedValueException(\sprintf('Ligne de mesure du %s au statut invalide : %s.', $recordedAt, get_debug_type($status)));
         }
@@ -53,24 +47,24 @@ final readonly class Minute
         return new self(
             recordedAt: new \DateTimeImmutable($recordedAt, $utc),
             status: (int) $status,
-            outdoorTemperature: self::toFloat($row['outdoor_temperature']),
-            boilerTemperature: self::toFloat($row['boiler_temperature']),
-            flameTemperature: self::toFloat($row['flame_temperature']),
-            flow1: self::toFloat($row['flow1']),
-            flowSetpoint1: self::toFloat($row['flow_setpoint1']),
-            roomSetpoint1: self::toFloat($row['room_setpoint1']),
-            pump1: (bool) $row['pump1'],
-            flow2: self::toFloat($row['flow2']),
-            flowSetpoint2: self::toFloat($row['flow_setpoint2']),
-            roomSetpoint2: self::toFloat($row['room_setpoint2']),
-            pump2: (bool) $row['pump2'],
-            dhw: self::toFloat($row['dhw']),
-            dhwSetpoint: self::toFloat($row['dhw_setpoint']),
-            dhwPump: (bool) $row['dhw_pump'],
-            auger: self::toFloat($row['auger']),
-            augerPause: self::toFloat($row['auger_pause']),
-            draught: self::toFloat($row['draught']),
-            draughtSetpoint: self::toFloat($row['draught_setpoint']),
+            outdoorTemperature: self::float($row, 'outdoor_temperature'),
+            boilerTemperature: self::float($row, 'boiler_temperature'),
+            flameTemperature: self::float($row, 'flame_temperature'),
+            flow1: self::float($row, 'flow1'),
+            flowSetpoint1: self::float($row, 'flow_setpoint1'),
+            roomSetpoint1: self::float($row, 'room_setpoint1'),
+            pump1: (bool) self::column($row, 'pump1'),
+            flow2: self::float($row, 'flow2'),
+            flowSetpoint2: self::float($row, 'flow_setpoint2'),
+            roomSetpoint2: self::float($row, 'room_setpoint2'),
+            pump2: (bool) self::column($row, 'pump2'),
+            dhw: self::float($row, 'dhw'),
+            dhwSetpoint: self::float($row, 'dhw_setpoint'),
+            dhwPump: (bool) self::column($row, 'dhw_pump'),
+            auger: self::float($row, 'auger'),
+            augerPause: self::float($row, 'auger_pause'),
+            draught: self::float($row, 'draught'),
+            draughtSetpoint: self::float($row, 'draught_setpoint'),
         );
     }
 
@@ -118,8 +112,21 @@ final readonly class Minute
         };
     }
 
-    private static function toFloat(mixed $value): ?float
+    /**
+     * @param array<string, mixed> $row
+     */
+    private static function float(array $row, string $column): ?float
     {
+        $value = self::column($row, $column);
+
         return is_numeric($value) ? (float) $value : null;
+    }
+
+    /**
+     * @param array<string, mixed> $row
+     */
+    private static function column(array $row, string $column): mixed
+    {
+        return \array_key_exists($column, $row) ? $row[$column] : throw new \UnexpectedValueException(\sprintf('Ligne de mesure sans la colonne %s.', $column));
     }
 }

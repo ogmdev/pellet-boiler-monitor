@@ -13,7 +13,7 @@ final class Circuits
     /**
      * @param list<Minute> $measurements
      *
-     * @return array<int, array{pumpMinutes: int, averageSetpoint: ?float, averageFlow: ?float, averageDeviation: ?float, onTargetShare: ?float, boundedMinutes: int, minutesAtMinimum: ?int, minutesAtMaximum: ?int}>
+     * @return array<int, CircuitSummary>
      */
     public static function summary(array $measurements, FlowLimits $flowLimits): array
     {
@@ -47,16 +47,16 @@ final class Circuits
                 }
             }
 
-            $summary[$circuit] = [
-                'pumpMinutes' => $pump,
-                'averageSetpoint' => Calc::average($setpoints),
-                'averageFlow' => Calc::average($flows),
-                'averageDeviation' => Calc::average($deviations),
-                'onTargetShare' => [] === $deviations ? null : round(\count(array_filter($deviations, static fn (float $offset): bool => abs($offset) <= self::ON_TARGET_DEVIATION)) / \count($deviations), 3),
-                'boundedMinutes' => $boundedMinutes,
-                'minutesAtMinimum' => $boundedMinutes > 0 ? $atMinimum : null,
-                'minutesAtMaximum' => $boundedMinutes > 0 ? $atMaximum : null,
-            ];
+            $summary[$circuit] = new CircuitSummary(
+                pumpMinutes: $pump,
+                averageSetpoint: Calc::average($setpoints),
+                averageFlow: Calc::average($flows),
+                averageDeviation: Calc::average($deviations),
+                onTargetShare: [] === $deviations ? null : round(\count(array_filter($deviations, static fn (float $offset): bool => abs($offset) <= self::ON_TARGET_DEVIATION)) / \count($deviations), 3),
+                boundedMinutes: $boundedMinutes,
+                minutesAtMinimum: $boundedMinutes > 0 ? $atMinimum : null,
+                minutesAtMaximum: $boundedMinutes > 0 ? $atMaximum : null,
+            );
         }
 
         return $summary;

@@ -12,4 +12,9 @@ final readonly class ImportResult
         public bool $unchanged,
     ) {
     }
+
+    public function describe(): string
+    {
+        return \sprintf('%s : %d lignes%s', $this->name, $this->rows, $this->unchanged ? ', inchangé' : '');
+    }
 }

@@ -14,6 +14,8 @@ final class InMemoryPublisher implements Publisher
     /** @var list<array<string, string>> */
     public array $publications = [];
 
+    public ?\Throwable $failure = null;
+
     public function isEnabled(): bool
     {
         return $this->enabled;
@@ -21,6 +23,9 @@ final class InMemoryPublisher implements Publisher
 
     public function publish(array $retainedMessages): void
     {
+        if ($this->failure instanceof \Throwable) {
+            throw $this->failure;
+        }
         $this->publications[] = $retainedMessages;
     }
 

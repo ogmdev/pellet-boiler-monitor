@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Analysis;
 
-enum Phase: string
+use Symfony\Contracts\Translation\TranslatableInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
+
+enum Phase: string implements TranslatableInterface
 {
     case Ignition = 'ignition';
     case Combustion = 'combustion';
@@ -37,15 +40,15 @@ enum Phase: string
         return \in_array($this, [self::Ignition, self::Combustion, self::Burnout], true);
     }
 
-    public function label(): string
+    public function trans(TranslatorInterface $translator, ?string $locale = null): string
     {
         return match ($this) {
-            self::Ignition => 'Allumage',
-            self::Combustion => 'Combustion',
-            self::Burnout => 'Fin de combustion',
-            self::Suction => 'Aspiration',
-            self::Alarm => 'Alarme',
-            self::Off => 'Arrêt',
+            self::Ignition => $translator->trans('phase.ignition', locale: $locale),
+            self::Combustion => $translator->trans('phase.combustion', locale: $locale),
+            self::Burnout => $translator->trans('phase.burnout', locale: $locale),
+            self::Suction => $translator->trans('phase.suction', locale: $locale),
+            self::Alarm => $translator->trans('phase.alarm', locale: $locale),
+            self::Off => $translator->trans('phase.off', locale: $locale),
         };
     }
 

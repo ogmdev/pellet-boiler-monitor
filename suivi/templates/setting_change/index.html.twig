@@ -1,19 +1,19 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Réglages{% endblock %}
+{% block title %}{{ 'nav.setting_changes'|trans }}{% endblock %}
 
 {% block body %}
-    <h1>Journal des réglages</h1>
-    <p class="subtitle">Chaque changement daté, pour comparer le fonctionnement avant et après. Les changements faits sur la chaudière sont détectés à chaque relevé horaire.</p>
-    <p><a class="button" href="{{ path('app_setting_change_new') }}">Ajouter un réglage</a></p>
+    <h1>{{ 'setting_change.index.title'|trans }}</h1>
+    <p class="subtitle">{{ 'setting_change.index.subtitle'|trans }}</p>
+    <p><a class="button" href="{{ path('app_setting_change_new') }}">{{ 'setting_change.index.add'|trans }}</a></p>
 
     {% if settingChanges is empty %}
-        <p class="note">Aucun réglage pour l'instant.</p>
+        <p class="note">{{ 'setting_change.index.empty'|trans }}</p>
     {% else %}
         <div class="scroll">
             <table>
                 <thead>
-                    <tr><th>Date</th><th>Réglage</th><th>Avant</th><th>Après</th><th>Origine</th></tr>
+                    <tr><th>{{ 'setting_change.column.date'|trans }}</th><th>{{ 'setting_change.column.label'|trans }}</th><th>{{ 'setting_change.column.before'|trans }}</th><th>{{ 'setting_change.column.after'|trans }}</th><th>{{ 'setting_change.column.origin'|trans }}</th></tr>
                 </thead>
                 <tbody>
                     {% for settingChange in settingChanges %}
@@ -22,7 +22,7 @@
                             <td><a href="{{ path('app_setting_change', {id: settingChange.id}) }}">{{ settingChange.label }}</a>{% if settingChange.comment %}<br><span class="note">{{ settingChange.comment }}</span>{% endif %}</td>
                             <td>{{ settingChange.oldValue ?? '—' }}</td>
                             <td>{{ settingChange.newValue ?? '—' }}</td>
-                            <td><span class="badge">{{ settingChange.detected ? 'détecté' : 'saisi' }}</span></td>
+                            <td><span class="badge">{{ settingChange.detected ? 'setting_change.origin.detected'|trans : 'setting_change.origin.entered'|trans }}</span></td>
                         </tr>
                     {% endfor %}
                 </tbody>

@@ -11,7 +11,6 @@ final readonly class TouchVariable
      */
     public function __construct(
         public string $name,
-        public string $label,
         public string $rawValue,
         public ?int $divisor,
         public string $unit,
@@ -31,7 +30,6 @@ final readonly class TouchVariable
 
         return new self(
             self::text($response['name'] ?? ''),
-            self::text($response['shortText'] ?? ''),
             self::text($response['value'] ?? ''),
             is_numeric($divisor) && (int) $divisor > 0 ? (int) $divisor : null,
             '???' === $unit ? '' : $unit,
@@ -55,16 +53,9 @@ final readonly class TouchVariable
         return (float) $this->rawValue / ($this->divisor ?? 1);
     }
 
-    public function display(): ?string
+    public function readValue(): ReadValue
     {
-        $value = $this->value();
-        if (!\is_float($value)) {
-            return $value;
-        }
-        $decimals = null === $this->divisor ? 0 : (int) round(log10($this->divisor));
-        $text = number_format($value, $decimals, ',', ' ');
-
-        return '' === $this->unit ? $text : $text.' '.$this->unit;
+        return new ReadValue($this->value(), $this->unit, null === $this->divisor ? 0 : (int) round(log10($this->divisor)));
     }
 
     private static function text(mixed $value): string

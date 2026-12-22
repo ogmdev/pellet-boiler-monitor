@@ -12,6 +12,7 @@ use App\Repository\DayRepository;
 use App\Repository\DhwChargeRepository;
 use App\Repository\MeasurementRepository;
 use App\Repository\SettingChangeRepository;
+use App\Touch\BoilerTimezone;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Response;
@@ -28,17 +29,18 @@ final class DayController extends AbstractController
         DhwChargeRepository $charges,
         SettingChangeRepository $settingChanges,
         Charts $charts,
-        #[Autowire(env: 'TOUCH_TIMEZONE')]
-        string $timezone,
+        BoilerTimezone $zone,
+        #[Autowire(env: 'float:LEGIONELLA_TEMPERATURE')]
+        float $legionellaTemperature,
     ): Response {
         $day = $days->find($date) ?? throw $this->createNotFoundException('Aucune mesure ce jour-là.');
-        $zone = new \DateTimeZone($timezone);
         $start = new \DateTimeImmutable($date, $zone);
         $end = $start->modify('+1 day');
         $data = $measurements->between($start, $end);
 
         return $this->render('day/show.html.twig', [
             'day' => $day,
+            'legionellaTemperature' => $legionellaTemperature,
             'previous' => $days->previous($day->getDate()),
             'next' => $days->next($day->getDate()),
             'cycles' => $cycles->startedBetween($start, $end),

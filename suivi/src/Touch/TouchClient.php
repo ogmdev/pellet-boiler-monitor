@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Touch;
 
-use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Symfony\Contracts\HttpClient\ResponseInterface;
 
@@ -16,7 +16,7 @@ final readonly class TouchClient
 
     public function __construct(
         private HttpClientInterface $httpClient,
-        private CacheItemPoolInterface $cache,
+        private CacheInterface $cache,
         #[Autowire(env: 'TOUCH_URL')]
         private string $url,
         #[Autowire(env: 'TOUCH_USERNAME')]
@@ -48,7 +48,7 @@ final readonly class TouchClient
         }
 
         if ([] === array_filter($variables, static fn (TouchVariable $variable): bool => null !== $variable->value())) {
-            $this->cache->deleteItem(self::SESSION_KEY);
+            $this->cache->delete(self::SESSION_KEY);
 
             throw new TouchConnectionException('La chaudière n\'a renvoyé aucune valeur.');
         }
@@ -71,31 +71,17 @@ final readonly class TouchClient
         try {
             $data = json_decode($response->getContent(), true, flags: \JSON_THROW_ON_ERROR);
         } catch (\JsonException $exception) {
-            $this->cache->deleteItem(self::SESSION_KEY);
+            $this->cache->delete(self::SESSION_KEY);
 
             throw $exception;
         }
         if (!\is_array($data)) {
-            $this->cache->deleteItem(self::SESSION_KEY);
+            $this->cache->delete(self::SESSION_KEY);
 
             throw new TouchConnectionException('Réponse inattendue de la chaudière.');
         }
 
         return $data;
-    }
-
-    private function session(float $secondsPerRequest): string
-    {
-        $item = $this->cache->getItem(self::SESSION_KEY);
-        $session = $item->get();
-        if ($item->isHit() && \is_string($session)) {
-            return $session;
-        }
-
-        $session = $this->logIn($secondsPerRequest);
-        $this->cache->save($item->set($session));
-
-        return $session;
     }
 
     /**
@@ -107,11 +93,11 @@ final readonly class TouchClient
             throw new TouchConnectionException('TOUCH_URL n\'est pas renseignée : indiquez l\'adresse de la chaudière sur le réseau local.');
         }
         for ($attempt = 0; $attempt < 2; ++$attempt) {
-            $options['headers'] = ['Cookie' => 'pksession='.$this->session($secondsPerRequest)] + ($options['headers'] ?? []);
-            $response = $this->httpClient->request($method, rtrim($this->url, '/').$path, $options + ['max_redirects' => 0, 'timeout' => 30, 'max_duration' => $secondsPerRequest]);
+            $options['headers'] = ['Cookie' => 'pksession='.$this->cache->get(self::SESSION_KEY, fn (): string => $this->logIn($secondsPerRequest))] + ($options['headers'] ?? []);
+            $response = $this->send($method, $path, $options, $secondsPerRequest);
             $status = $response->getStatusCode();
             if (403 === $status || 401 === $status || ($status >= 300 && $status < 400)) {
-                $this->cache->deleteItem(self::SESSION_KEY);
+                $this->cache->delete(self::SESSION_KEY);
                 continue;
             }
             if (404 !== $status && $status >= 400) {
@@ -130,12 +116,9 @@ final readonly class TouchClient
             throw new TouchConnectionException('TOUCH_USERNAME et TOUCH_PASSWORD ne sont pas renseignés.');
         }
 
-        $response = $this->httpClient->request('POST', rtrim($this->url, '/').'/index.cgi', [
+        $response = $this->send('POST', '/index.cgi', [
             'body' => ['username' => $this->username, 'password' => $this->password, 'language' => 'fr', 'submit' => 'Connexion'],
-            'max_redirects' => 0,
-            'timeout' => 30,
-            'max_duration' => $secondsPerRequest,
-        ]);
+        ], $secondsPerRequest);
 
         foreach ($response->getHeaders(false)['set-cookie'] ?? [] as $cookie) {
             if (1 === preg_match('/^pksession=([^;]+)/', $cookie, $match) && '0' !== $match[1]) {
@@ -144,5 +127,13 @@ final readonly class TouchClient
         }
 
         throw new TouchConnectionException('Connexion à la chaudière refusée : vérifiez TOUCH_USERNAME et TOUCH_PASSWORD.');
+    }
+
+    /**
+     * @param array{headers?: array<string, string>, body?: string|array<string, string>} $options
+     */
+    private function send(string $method, string $path, array $options, float $secondsPerRequest): ResponseInterface
+    {
+        return $this->httpClient->request($method, rtrim($this->url, '/').$path, $options + ['max_redirects' => 0, 'timeout' => 30, 'max_duration' => $secondsPerRequest]);
     }
 }

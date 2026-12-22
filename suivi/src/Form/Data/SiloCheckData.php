@@ -9,11 +9,11 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 final class SiloCheckData
 {
-    #[Assert\NotNull(message: 'Indiquez la date du contrôle.')]
+    #[Assert\NotNull]
     public ?\DateTimeImmutable $date = null;
 
-    #[Assert\NotNull(message: 'Indiquez le reste estimé.')]
-    #[Assert\PositiveOrZero(message: 'Le reste ne peut pas être négatif.')]
+    #[Assert\NotNull]
+    #[Assert\PositiveOrZero]
     public ?int $remainingKg = null;
 
     public ?string $comment = null;

@@ -1,13 +1,13 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Contrôle du silo{% endblock %}
+{% block title %}{{ 'silo_check.title'|trans }}{% endblock %}
 
 {% block body %}
-    <h1>Contrôle du silo</h1>
-    <p class="subtitle">Le reste dans le silo, même estimé à vue, sert de point de départ au stock : la vis brûlée depuis s'en déduit chaque jour.</p>
+    <h1>{{ 'silo_check.title'|trans }}</h1>
+    <p class="subtitle">{{ 'silo_check.subtitle'|trans }}</p>
     {{ include('security/_admin_required.html.twig') }}
     {{ form_start(form) }}
         {{ form_widget(form) }}
-        <button class="button" type="submit">Enregistrer</button>
+        <button class="button" type="submit">{{ 'action.save'|trans }}</button>
     {{ form_end(form) }}
 {% endblock %}

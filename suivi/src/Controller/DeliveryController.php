@@ -6,6 +6,7 @@ namespace App\Controller;
 
 use App\Entity\Delivery;
 use App\Entity\SiloCheck;
+use App\Entity\User;
 use App\Form\Data\DeliveryData;
 use App\Form\Data\SiloCheckData;
 use App\Form\DeliveryType;
@@ -15,22 +16,30 @@ use App\Monitoring\DeliverySummary;
 use App\Monitoring\StockEstimator;
 use App\Repository\DeliveryRepository;
 use App\Repository\SiloCheckRepository;
+use App\Touch\BoilerTimezone;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\Translation\TranslatableMessage;
+use Symfony\Contracts\Translation\TranslatorInterface;
+
+use function Symfony\Component\Translation\t;
 
 #[Route('/deliveries')]
+#[IsGranted(User::ROLE_ADMIN, methods: ['POST'])]
 final class DeliveryController extends AbstractController
 {
     public function __construct(
-        #[Autowire(env: 'TOUCH_TIMEZONE')]
-        private readonly string $timezone,
+        private readonly BoilerTimezone $timezone,
+        private readonly ClockInterface $clock,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -58,7 +67,7 @@ final class DeliveryController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $entityManager->persist($data->toSiloCheck());
             $entityManager->flush();
-            $this->addFlash('success', 'Contrôle du silo enregistré.');
+            $this->addFlash('success', t('flash.silo_check_saved'));
 
             return $this->redirectToRoute('app_deliveries', ['_fragment' => 'stock']);
         }
@@ -70,14 +79,14 @@ final class DeliveryController extends AbstractController
     public function deleteSiloCheck(SiloCheck $siloCheck, Request $request, EntityManagerInterface $entityManager): RedirectResponse
     {
         if (!$this->isCsrfTokenValid('delete-silo-check-'.$siloCheck->getId(), $request->request->getString('_token'))) {
-            $this->addFlash('error', 'La confirmation a expiré : le contrôle du silo n\'a pas été supprimé, recommencez.');
+            $this->addFlash('error', t('flash.silo_check_confirmation_expired'));
 
             return $this->redirectToRoute('app_deliveries', ['_fragment' => 'stock']);
         }
 
         $entityManager->remove($siloCheck);
         $entityManager->flush();
-        $this->addFlash('success', 'Contrôle du silo supprimé.');
+        $this->addFlash('success', t('flash.silo_check_deleted'));
 
         return $this->redirectToRoute('app_deliveries', ['_fragment' => 'stock']);
     }
@@ -85,13 +94,13 @@ final class DeliveryController extends AbstractController
     #[Route('/new', name: 'app_delivery_new', methods: ['GET', 'POST'])]
     public function create(Request $request, EntityManagerInterface $entityManager): Response
     {
-        return $this->form($request, $entityManager, DeliveryData::on($this->today()), null, 'Nouvelle livraison', 'Livraison ajoutée.');
+        return $this->form($request, $entityManager, DeliveryData::on($this->today()), null, t('delivery.new'), t('flash.delivery_added'));
     }
 
     #[Route('/{id}/edit', name: 'app_delivery_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
     public function edit(Delivery $delivery, Request $request, EntityManagerInterface $entityManager): Response
     {
-        return $this->form($request, $entityManager, DeliveryData::from($delivery), $delivery, 'Modifier la livraison', 'Livraison modifiée.');
+        return $this->form($request, $entityManager, DeliveryData::from($delivery), $delivery, t('delivery.edit'), t('flash.delivery_changed'));
     }
 
     #[Route('/{id}/delete', name: 'app_delivery_delete', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
@@ -107,17 +116,17 @@ final class DeliveryController extends AbstractController
 
         $entityManager->remove($delivery);
         $entityManager->flush();
-        $this->addFlash('success', 'Livraison supprimée.');
+        $this->addFlash('success', t('flash.delivery_deleted'));
 
         return $this->redirectToRoute('app_deliveries');
     }
 
     private function today(): \DateTimeImmutable
     {
-        return new \DateTimeImmutable(new \DateTimeImmutable('now', new \DateTimeZone($this->timezone))->format('Y-m-d'));
+        return new \DateTimeImmutable($this->clock->withTimeZone($this->timezone)->now()->format('Y-m-d'));
     }
 
-    private function form(Request $request, EntityManagerInterface $entityManager, DeliveryData $data, ?Delivery $delivery, string $title, string $confirmation): Response
+    private function form(Request $request, EntityManagerInterface $entityManager, DeliveryData $data, ?Delivery $delivery, TranslatableMessage $title, TranslatableMessage $confirmation): Response
     {
         $form = $this->createForm(DeliveryType::class, $data);
         $form->handleRequest($request);
@@ -130,7 +139,7 @@ final class DeliveryController extends AbstractController
 
                 return $this->redirectToRoute('app_deliveries');
             } catch (UniqueConstraintViolationException) {
-                $form->addError(new FormError('Cette livraison est déjà enregistrée : même date, même masse, même prix et mêmes frais.'));
+                $form->addError(new FormError($this->translator->trans('delivery.duplicate')));
             }
         }
 

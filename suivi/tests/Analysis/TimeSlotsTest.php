@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Analysis;
 
 use App\Analysis\Minute;
+use App\Analysis\Slot;
 use App\Analysis\TimeSlots;
 use PHPUnit\Framework\TestCase;
 
@@ -29,10 +30,8 @@ final class TimeSlotsTest extends TestCase
 
         $slots = TimeSlots::forDay($measurements, $paris);
 
-        self::assertSame([['start' => '07:45', 'end' => '22:00', 'setpoint' => 19.0], ['start' => '22:00', 'end' => '00:00', 'setpoint' => 15.0]], $slots['heating1']['slots']);
-        self::assertSame([], $slots['heating2']['slots']);
-        self::assertSame([['start' => '02:30', 'end' => '06:30', 'setpoint' => 48.0]], $slots['dhw']['slots']);
-        self::assertSame('07:45–22:00 à 19 °C, 22:00–00:00 à 15 °C, sinon 8 °C', TimeSlots::describe($slots['heating1']));
-        self::assertSame('constante à 18 °C', TimeSlots::describe($slots['heating2']));
+        self::assertEquals([new Slot('07:45', '22:00', 19.0), new Slot('22:00', '00:00', 15.0)], $slots['heating1']->slots);
+        self::assertSame([], $slots['heating2']->slots);
+        self::assertEquals([new Slot('02:30', '06:30', 48.0)], $slots['dhw']->slots);
     }
 }

@@ -1,33 +1,29 @@
 {% extends 'base.html.twig' %}
-{% block title %}Circuits{% endblock %}
+{% block title %}{{ 'nav.circuits'|trans }}{% endblock %}
 {% block body %}
-    <h1>Circuits de chauffage</h1>
-    <p class="subtitle">Courbe de chauffe réglée, consignes de départ réellement demandées et régulation des vannes, par circuit.</p>
+    <h1>{{ 'circuits.title'|trans }}</h1>
+    <p class="subtitle">{{ 'circuits.subtitle'|trans }}</p>
     {% for number, circuit in circuits %}
-        <h2 id="circuit-{{ number }}">Chauffage {{ number }}</h2>
+        <h2 id="circuit-{{ number }}">{{ 'circuits.circuit'|trans({number: number}) }}</h2>
         {% set curve = circuit.curve %}
         {% if curve is null %}
-            <p class="empty">Aucun relevé des réglages de ce circuit pour l'instant : la collecte les lit chaque heure.</p>
+            <p class="empty">{{ 'circuits.no_curve'|trans }}</p>
         {% else %}
             <p class="note">
-                Pente {{ curve.slope|number_format(1, ',', ' ') }}, pied {{ curve.footPoint|number_format(1, ',', ' ') }} °C,
-                ambiance {{ curve.comfort|number_format(1, ',', ' ') }} °C en confort et {{ curve.reduced|number_format(1, ',', ' ') }} °C en réduit,
-                départ entre {{ curve.minimum|number_format(0, ',', ' ') }} et {{ curve.maximum|number_format(0, ',', ' ') }} °C
-                {%- if curve.comfortLimit is not null %}, limite de chauffe {{ curve.comfortLimit|number_format(1, ',', ' ') }} °C en confort{% if curve.reducedLimit is not null %} et {{ curve.reducedLimit|number_format(1, ',', ' ') }} °C en réduit{% endif %}{% endif %}.
+                {{ 'circuits.curve'|trans({slope: curve.slope|number_format(1), foot: curve.footPoint|number_format(1), comfort: curve.comfort|number_format(1), reduced: curve.reduced|number_format(1), minimum: curve.minimum|number_format, maximum: curve.maximum|number_format}) }}
+                {%- if curve.comfortLimit is not null %}{{ 'circuits.curve_comfort_limit'|trans({limit: curve.comfortLimit|number_format(1)}) }}{% if curve.reducedLimit is not null %} {{ 'circuits.curve_reduced_limit'|trans({limit: curve.reducedLimit|number_format(1)}) }}{% endif %}{% endif %}.
             </p>
-            {% if circuit.chart %}
-                <div class="card"><div class="chart">{{ render_chart(circuit.chart) }}</div></div>
+            {% if charts[number] %}
+                <div class="card"><div class="chart">{{ render_chart(charts[number]) }}</div></div>
                 <p class="note">
-                    Courbes : consigne de départ que donnent les réglages actuels, bornée par le départ minimum et maximum.
-                    Points : moyenne horaire de la consigne demandée par la régulation, pompe en marche, depuis le {{ circuit.since|date('d/m H:i') }}
-                    ({{ scatterDays }} jours au plus, et pas avant le dernier réglage du circuit).
+                    {{ 'circuits.chart.curves'|trans }}
+                    {{ 'circuits.chart.points'|trans({since: circuit.since|date('d/m H:i'), days: scatterDays}) }}
                     {% if circuit.pending %}
-                        Le dernier réglage du circuit date du {{ circuit.since|date('d/m H:i') }}, après la dernière mesure importée : le journal du Touch arrive avec environ 2 h de retard, les points suivront.
+                        {{ 'circuits.chart.pending'|trans({since: circuit.since|date('d/m H:i')}) }}
                     {% elseif circuit.comparison.medianDeviation is not null %}
-                        La formule retrouve la consigne à {{ circuit.comparison.medianDeviation|number_format(2, ',', ' ') }} K près (écart médian sur {{ circuit.comparison.minutes }} minutes de pompe) :
-                        un écart de plus d'un degré dirait que la régulation ne suit pas la formule du README, ou qu'elle lisse la température extérieure.
+                        {{ 'circuits.chart.deviation'|trans({deviation: circuit.comparison.medianDeviation|number_format(2), minutes: circuit.comparison.minutes}) }}
                     {% else %}
-                        Aucune minute de pompe sur la période.
+                        {{ 'circuits.chart.no_pump'|trans }}
                     {% endif %}
                 </p>
             {% endif %}
@@ -36,34 +32,34 @@
             <table>
                 <thead>
                     <tr>
-                        <th>Jour</th>
-                        <th class="number">T ext. moy.</th>
-                        <th class="number">Pompe</th>
-                        <th class="number">Consigne moy.</th>
-                        <th class="number">Départ moy.</th>
-                        <th class="number">Écart moy.</th>
-                        <th class="number">À ±{{ constant('App\\Analysis\\Circuits::ON_TARGET_DEVIATION')|number_format(0) }} K</th>
-                        <th class="number">Au minimum</th>
-                        <th class="number">Au maximum</th>
+                        <th>{{ 'column.day'|trans }}</th>
+                        <th class="number">{{ 'column.outdoor_average'|trans }}</th>
+                        <th class="number">{{ 'circuits.column.pump'|trans }}</th>
+                        <th class="number">{{ 'circuits.column.setpoint'|trans }}</th>
+                        <th class="number">{{ 'circuits.column.flow'|trans }}</th>
+                        <th class="number">{{ 'circuits.column.deviation'|trans }}</th>
+                        <th class="number">{{ 'circuits.column.on_target'|trans({deviation: constant('App\\Analysis\\Circuits::ON_TARGET_DEVIATION')|number_format}) }}</th>
+                        <th class="number">{{ 'circuits.column.at_minimum'|trans }}</th>
+                        <th class="number">{{ 'circuits.column.at_maximum'|trans }}</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for day in days %}
                         {% set summary = day.circuit(number) %}
                         <tr class="{{ day.complete ? '' : 'incomplete' }}">
-                            <td><a href="{{ path('app_day', {date: day.date|date('Y-m-d', false)}) }}">{{ day.date|format_date(pattern: 'EEE dd/MM', locale: 'fr', timezone: false) }}</a>{{ day.complete ? '' : ' *' }}</td>
-                            <td class="number">{{ day.outdoorTemperatureAverage is null ? '—' : day.outdoorTemperatureAverage|number_format(1, ',', ' ') ~ ' °C' }}</td>
+                            <td><a href="{{ path('app_day', {date: day.date|date('Y-m-d', false)}) }}">{{ day.date|format_date(pattern: 'EEE dd/MM', timezone: false) }}</a>{{ day.complete ? '' : ' *' }}</td>
+                            <td class="number">{{ day.outdoorTemperatureAverage|quantity(1, '°C') }}</td>
                             {% if summary is null %}
-                                <td class="number" colspan="7">pas encore recalculé</td>
+                                <td class="number" colspan="7">{{ 'circuits.not_recalculated'|trans }}</td>
                             {% else %}
                                 <td class="number">{{ (summary.pumpMinutes // 60) }} h {{ '%02d'|format(summary.pumpMinutes % 60) }}</td>
-                                <td class="number">{{ summary.averageSetpoint is null ? '—' : summary.averageSetpoint|number_format(1, ',', ' ') ~ ' °C' }}</td>
-                                <td class="number">{{ summary.averageFlow is null ? '—' : summary.averageFlow|number_format(1, ',', ' ') ~ ' °C' }}</td>
-                                <td class="number">{{ summary.averageDeviation is null ? '—' : (summary.averageDeviation > 0 ? '+' : '') ~ summary.averageDeviation|number_format(1, ',', ' ') ~ ' K' }}</td>
-                                <td class="number">{{ summary.onTargetShare is null ? '—' : (100 * summary.onTargetShare)|number_format(0) ~ ' %' }}</td>
+                                <td class="number">{{ summary.averageSetpoint|quantity(1, '°C') }}</td>
+                                <td class="number">{{ summary.averageFlow|quantity(1, '°C') }}</td>
+                                <td class="number">{{ summary.averageDeviation is null ? '—' : (summary.averageDeviation > 0 ? '+' : '') ~ summary.averageDeviation|number_format(1) ~ ' K' }}</td>
+                                <td class="number">{{ summary.onTargetShare is null ? '—' : (100 * summary.onTargetShare)|number_format ~ ' %' }}</td>
                                 {% set boundedMinutes = summary.boundedMinutes ?? 0 %}
-                                <td class="number{{ boundedMinutes > 0 and summary.minutesAtMinimum / boundedMinutes > 0.9 ? ' alert' }}">{{ boundedMinutes == 0 ? '—' : (100 * summary.minutesAtMinimum / boundedMinutes)|number_format(0) ~ ' %' }}</td>
-                                <td class="number">{{ boundedMinutes == 0 ? '—' : (100 * summary.minutesAtMaximum / boundedMinutes)|number_format(0) ~ ' %' }}</td>
+                                <td class="number{{ boundedMinutes > 0 and summary.minutesAtMinimum / boundedMinutes > 0.9 ? ' alert' }}">{{ boundedMinutes == 0 ? '—' : (100 * summary.minutesAtMinimum / boundedMinutes)|number_format ~ ' %' }}</td>
+                                <td class="number">{{ boundedMinutes == 0 ? '—' : (100 * summary.minutesAtMaximum / boundedMinutes)|number_format ~ ' %' }}</td>
                             {% endif %}
                         </tr>
                     {% endfor %}
@@ -72,9 +68,9 @@
         </div>
     {% endfor %}
     <p class="note">
-        * Jour incomplet : moins de 23 h de mesures. Toutes les colonnes portent sur les minutes où la pompe du circuit tourne.
-        Écart : départ mesuré moins consigne, en moyenne ; « à ±{{ constant('App\\Analysis\\Circuits::ON_TARGET_DEVIATION')|number_format(0) }} K » : part des minutes où la vanne tient la consigne à un degré près.
-        Au minimum, au maximum : part des minutes où la consigne de départ est collée à la borne réglée, sur celles dont un relevé horaire antérieur donne les bornes ; au-delà de 90 % au minimum, la courbe ne décide plus rien et changer la pente, le pied ou l'ambiance n'aurait aucun effet.
-        — : réglages pas encore relevés ce jour-là.
+        {{ 'note.incomplete_day'|trans }} {{ 'circuits.note.columns'|trans }}
+        {{ 'circuits.note.deviation'|trans({deviation: constant('App\\Analysis\\Circuits::ON_TARGET_DEVIATION')|number_format}) }}
+        {{ 'circuits.note.bounds'|trans }}
+        {{ 'circuits.note.not_read'|trans }}
     </p>
 {% endblock %}

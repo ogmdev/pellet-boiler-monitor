@@ -12,7 +12,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 final readonly class MqttPublisher implements Publisher
 {
-    private const string CLIENT_ID = 'suivi-chauffage';
+    private const string CLIENT_ID = 'pellet-boiler-monitor';
     private const int CONNECTION_SECONDS = 5;
 
     public function __construct(

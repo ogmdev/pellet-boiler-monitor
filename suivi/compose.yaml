@@ -14,7 +14,7 @@ services:
       - "127.0.0.1:${SUIVI_PORT:-8000}:80"
 
   mqtt:
-    image: eclipse-mosquitto:2.0
+    image: eclipse-mosquitto:2.1-alpine
     command: ["mosquitto", "-c", "/mosquitto-no-auth.conf"]
     profiles:
       - mqtt

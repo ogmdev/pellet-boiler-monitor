@@ -11,7 +11,7 @@ security:
 
     firewalls:
         dev:
-            pattern: ^/(_profiler|_wdt|suivi/assets)/
+            pattern: ^/(_profiler|_wdt|assets)/
             security: false
         main:
             lazy: true
@@ -28,16 +28,14 @@ security:
             remember_me:
                 secret: '%kernel.secret%'
                 lifetime: 2592000
-                path: /suivi/
             logout:
                 path: app_logout
                 target: app_login
                 enable_csrf: true
 
     access_control:
-        - { path: ^/suivi/login$, roles: PUBLIC_ACCESS }
-        - { path: ^/suivi/(deliveries|settings)(/|$), methods: [POST], roles: ROLE_ADMIN }
-        - { path: ^/suivi(/|$), roles: ROLE_USER }
+        - { path: ^/login$, roles: PUBLIC_ACCESS }
+        - { path: ^/, roles: ROLE_USER }
 
 when@test:
     security:

@@ -3,6 +3,9 @@ twig:
     file_name_pattern: '*.twig'
     date:
         timezone: '%env(TOUCH_TIMEZONE)%'
+    number_format:
+        decimal_point: ','
+        thousands_separator: ' '
     form_themes: ['form_div_layout.html.twig']
 
 when@test:
